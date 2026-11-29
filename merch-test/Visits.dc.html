@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سجل الزيارات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 20px 24px;display:flex;flex-direction:column;gap:10px"><img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار الأوسط" style="position:absolute;top:46px;left:20px;width:44px;height:44px;object-fit:contain;background:#ffffff;border-radius:10px;border:1px solid #d5e6d8;z-index:2">
+<a href="Dashboard.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع</a>
+<h1 style="margin:0;font-size:24px;font-weight:700">سجل الزيارات</h1>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><label for="fp" style="font-size:12px;font-weight:600;color:#4a5560">الفترة</label><select id="fp" value="{{per}}" onChange="{{onPer}}" style="height:44px;border:1px solid #bcd6c2;border-radius:10px;padding:0 8px;font-family:inherit;font-size:14px;background:#fff;color:#14532d;width:100%"><option>الكل</option><option>اليوم</option><option>آخر أسبوع</option><option>هذا الشهر</option><option>آخر 30 يوم</option><option>آخر 90 يوم</option></select></div><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><label for="fv" style="font-size:12px;font-weight:600;color:#4a5560">الفرع</label><select id="fv" value="{{prov}}" onChange="{{onProv}}" style="height:44px;border:1px solid #bcd6c2;border-radius:10px;padding:0 8px;font-family:inherit;font-size:14px;background:#fff;color:#14532d;width:100%"><option>الكل</option><option>Baghdad</option><option>Basra</option><option>Erbil</option></select></div><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><label for="ft" style="font-size:12px;font-weight:600;color:#4a5560">قناة العميل</label><select id="ft" value="{{typ}}" onChange="{{onTyp}}" style="height:44px;border:1px solid #bcd6c2;border-radius:10px;padding:0 8px;font-family:inherit;font-size:14px;background:#fff;color:#14532d;width:100%"><option>الكل</option><option>Retail</option><option>WholeSale</option><option>Horeca</option><option>Key Account</option><option>Small WS</option><option>SubD-C</option></select></div></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><label for="df" style="font-size:12px;font-weight:600;color:#4a5560">من تاريخ</label><input id="df" type="date" value="{{from}}" onInput="{{onFrom}}" style="height:44px;border:1px solid #bcd6c2;border-radius:10px;padding:0 8px;font-family:inherit;font-size:14px;background:#fff;color:#14532d;width:100%"></div><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><label for="dt" style="font-size:12px;font-weight:600;color:#4a5560">إلى تاريخ</label><input id="dt" type="date" value="{{to}}" onInput="{{onTo}}" style="height:44px;border:1px solid #bcd6c2;border-radius:10px;padding:0 8px;font-family:inherit;font-size:14px;background:#fff;color:#14532d;width:100%"></div></div>
+<sc-if value="{{badRange}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:600;color:#7a4b00;background:#fde7b8;border-radius:10px;padding:8px 12px">تاريخ البداية بعد تاريخ النهاية، راجع التواريخ.</p></sc-if>
+<p style="margin:0;font-size:14px;color:#4a5560">{{count}} زيارة</p>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow-y:auto">
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;color:#4a5560;background:#fff;border:1px dashed #8fd19e;border-radius:12px;padding:16px">لا توجد زيارات بهذه الفلاتر.</p></sc-if>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+<div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:700">{{r.n}}</span><span style="font-size:13px;color:#4a5560">{{r.c}} - {{r.p}}</span><span style="font-size:13px;color:#4a5560">{{r.d}} - المدة {{r.m}} دقيقة</span></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="{{r.tc}}">{{r.t}}</span><span style="font-size:14px;font-weight:700">تنفيذ {{r.e}}%</span></div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700">تصدير التقرير</span>
+<div style="display:flex;gap:8px">
+<button onClick="{{xExcel}}" style="flex:1;height:44px;border:2px solid #14532d;border-radius:12px;background:#fff;color:#14532d;font-family:inherit;font-size:15px;font-weight:700">Excel</button>
+<button onClick="{{xPdf}}" style="flex:1;height:44px;border:2px solid #14532d;border-radius:12px;background:#fff;color:#14532d;font-family:inherit;font-size:15px;font-weight:700">PDF</button>
+<button onClick="{{xPpt}}" style="flex:1;height:44px;border:2px solid #14532d;border-radius:12px;background:#fff;color:#14532d;font-family:inherit;font-size:15px;font-weight:700">PowerPoint</button>
+</div>
+<sc-if value="{{hasExp}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:600;color:#14532d;background:#bfe8c9;border-radius:10px;padding:10px 12px">{{expMsg}}</p></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { per: 'الكل', prov: 'الكل', typ: 'الكل', from: '', to: '', fmt: '' };
+renderVals() {
+const V = [['Majidi Mall HM', '300031', 'Key Account', 'Erbil', 0, 105, 90, 1], ['Hawre Market Royal Mall', '306257', 'Key Account', 'Erbil', 1, 80, 75, 0], ['Royal city complex', '131940', 'Key Account', 'Baghdad', 2, 95, 85, 2], ['Babylon market', '102751', 'Key Account', 'Baghdad', 3, 40, 70, 0], ['اسواق الزائر', '200220', 'Key Account', 'Basra', 5, 55, 65, 1], ['علوة السلام', '200128', 'WholeSale', 'Basra', 6, 60, 80, 0], ['الامل سنتر', '203237', 'Retail', 'Basra', 9, 50, 72, 3], ['Majidi Mall HM', '300031', 'Key Account', 'Erbil', 12, 100, 88, 0], ['Hawre Market Royal Mall', '306257', 'Key Account', 'Erbil', 15, 85, 78, 1], ['Royal city complex', '131940', 'Key Account', 'Baghdad', 20, 90, 82, 0], ['Babylon market', '102751', 'Key Account', 'Baghdad', 24, 45, 68, 2], ['اسواق الزائر', '200220', 'Key Account', 'Basra', 28, 50, 60, 1], ['علوة السلام', '200128', 'WholeSale', 'Basra', 33, 55, 77, 0], ['الامل سنتر', '203237', 'Retail', 'Basra', 38, 48, 70, 2], ['Majidi Mall HM', '300031', 'Key Account', 'Erbil', 55, 98, 86, 1], ['Babylon market', '102751', 'Key Account', 'Baghdad', 70, 42, 66, 0], ['Royal city complex', '131940', 'Key Account', 'Baghdad', 85, 92, 80, 1]];
+const cut = { 'الكل': 99999, 'اليوم': 0, 'آخر أسبوع': 7, 'هذا الشهر': 99999, 'آخر 30 يوم': 30, 'آخر 90 يوم': 90 };
+const st = this.state;
+const iso = (n) => { const t = new Date(Date.now() - n * 86400000); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+const bad = !!(st.from && st.to && st.from > st.to);
+const F = bad ? [] : V.filter((x) => (!st.from || iso(x[4]) >= st.from) && (!st.to || iso(x[4]) <= st.to) && x[4] <= cut[st.per] && (st.per !== 'هذا الشهر' || iso(x[4]).slice(0, 7) === iso(0).slice(0, 7)) && (st.prov === 'الكل' || x[3] === st.prov) && (st.typ === 'الكل' || x[2] === st.typ));
+const tchip = (t) => 'font-size:13px;font-weight:700;border-radius:8px;padding:2px 10px;' + ({ 'Key Account': 'color:#f4f9f4;background:#14532d', 'Retail': 'color:#14532d;background:#bfe8c9', 'WholeSale': 'color:#7a4b00;background:#fde7b8', 'Horeca': 'color:#14532d;background:#cfe3f5', 'Small WS': 'color:#7a4b00;background:#f6d3d3', 'SubD-C': 'color:#14532d;background:#e3d7f2' }[t] || 'color:#4a5560;background:#e5e7e5');
+const xp = (f) => () => this.setState({ fmt: f });
+const common = { per: st.per, prov: st.prov, typ: st.typ,
+onPer: (e) => this.setState({ per: e.target.value, from: '', to: '', fmt: '' }),
+from: st.from, to: st.to, badRange: bad,
+onFrom: (e) => this.setState({ from: e.target.value, per: 'الكل', fmt: '' }), onTo: (e) => this.setState({ to: e.target.value, per: 'الكل', fmt: '' }), onProv: (e) => this.setState({ prov: e.target.value, fmt: '' }), onTyp: (e) => this.setState({ typ: e.target.value, fmt: '' }),
+xExcel: xp('Excel'), xPdf: xp('PDF'), xPpt: xp('PowerPoint'), hasExp: !!st.fmt,
+expMsg: 'تم تجهيز ملف ' + st.fmt + ' (تجريبي): ' + F.length + ' زيارة - الفلاتر: ' + (st.from || st.to ? ((st.from || '...') + ' إلى ' + (st.to || '...')) : st.per) + ' / ' + st.prov + ' / ' + st.typ };
+const rows = F.map((x) => ({ n: x[0], c: x[1], p: x[3], t: x[2], tc: tchip(x[2]), m: x[5], e: x[6], d: (() => { const dt = new Date(Date.now() - x[4] * 86400000); return String(dt.getDate()).padStart(2, '0') + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + dt.getFullYear(); })() }));
+return Object.assign({ rows: rows, count: rows.length, empty: rows.length === 0 }, common);
+}
+}
+</script>
+</body>
+</html>

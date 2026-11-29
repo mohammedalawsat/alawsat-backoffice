@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تأكيد المساحات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 20px 24px;display:flex;flex-direction:column;gap:10px"><img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار الأوسط" style="position:absolute;top:46px;left:20px;width:44px;height:44px;object-fit:contain;background:#ffffff;border-radius:10px;border:1px solid #d5e6d8;z-index:2">
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<a href="Client.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع</a>
+<h1 style="margin:0;font-size:24px;font-weight:700">تأكيد المساحات</h1>
+<p style="margin:0;font-size:14px;color:#4a5560">{{ctxTxt}}. لكل براند أكّد المساحة والبلانوغرام وصوّر الرف. المساحات المتفق عليها تحدّدها الباك أوفس.</p>
+<sc-if value="{{noBr}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:600;color:#7a4b00;background:#fde7b8;border-radius:10px;padding:10px 14px">{{noBrTxt}}</p></sc-if>
+<div style="{{sumStyle}}"><span style="font-size:15px;font-weight:700">{{sumTxt}}</span></div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow-y:auto">
+<sc-for list="{{brands}}" as="b" hint-placeholder-count="3"><button onClick="{{b.pick}}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:12px 14px;font-family:inherit;color:#14532d;text-align:right"><span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="{{b.ls}}">{{b.li}}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:16px;font-weight:700;direction:ltr;text-align:right">{{b.n}}</span><span style="font-size:12px;color:#4a5560">{{b.sp}}</span></span></span><span style="{{b.chip}}">{{b.st}}</span></button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{back}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع للبراندات</button>
+<div style="display:flex;align-items:center;gap:12px"><span style="{{cur.ls}}">{{cur.li}}</span><h1 style="margin:0;font-size:22px;font-weight:700;direction:ltr">{{cur.n}}</h1></div>
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 0;min-height:0;overflow-y:auto">
+<div style="background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">المساحات المتفق عليها بالعقد</span><sc-for list="{{cur.items}}" as="it" hint-placeholder-count="2"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px;font-weight:600">{{it.c}}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{it.tags}}" as="g" hint-placeholder-count="2"><span style="{{g.st}}">{{g.l}}</span></sc-for></span></div></sc-for></div>
+<sc-if value="{{cur.hasRev}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:700;border-radius:10px;padding:10px 14px;color:#14532d;background:#e8f3ea;border:1px solid #8fd19e">مراجعة المدير: {{cur.rev}}</p></sc-if>
+<sc-if value="{{cur.retRev}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:700;border-radius:10px;padding:10px 14px;color:#9a3b2e;background:#fbeae6;border:2px solid #9a3b2e">المطلوب: صوّر الرف من جديد وأعد التأكيد، فيُحدَّث التقرير عند المدير.</p></sc-if>
+<span style="font-size:16px;font-weight:600">هل المساحة موجودة حسب العقد؟</span>
+<div style="display:flex;gap:10px"><button onClick="{{spYes}}" style="{{spYesS}}">نعم</button><button onClick="{{spNo}}" style="{{spNoS}}">لا</button></div>
+<sc-if value="{{spaceNo}}" hint-placeholder-val="{{ false }}">
+<span style="font-size:15px;font-weight:600">سبب عدم التنفيذ</span>
+<sc-for list="{{reasons}}" as="r" hint-placeholder-count="5"><button onClick="{{r.pick}}" style="{{r.style}}">{{r.l}}</button></sc-for>
+<sc-if value="{{needNote}}" hint-placeholder-val="{{ false }}"><input type="text" value="{{note}}" onInput="{{onNote}}" placeholder="اكتب السبب" aria-label="سبب آخر" style="height:48px;border:1px solid #bcd6c2;border-radius:10px;padding:0 12px;font-family:inherit;font-size:16px;background:#fff;color:#14532d"></sc-if>
+</sc-if>
+<span style="font-size:15px;font-weight:700">البلانوغرام المعتمد (شكل الرف)</span>
+<sc-if value="{{hasPl}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#4a5560">{{plTitle}}</span><div style="{{plStyle}}"><sc-for list="{{plCells}}" as="c" hint-placeholder-count="3"><div style="{{c.style}}"><span style="font-size:11px;background:#14532d;color:#fff;border-radius:6px;padding:1px 7px;white-space:nowrap">{{c.n}}</span><span>{{c.c}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{hasPlImg}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:700;color:#14532d">{{plImgTxt}}، قارن رفّك بها</span><div style="{{plImgSt}}"></div></sc-if>
+<sc-if value="{{noPl}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#4a5560;background:#fff;border:1px dashed #8fd19e;border-radius:10px;padding:10px 12px">لم تعرّف الإدارة شكل الرف المرجعي لهذا البراند بعد. أجب نعم أو لا حسب ما تشوف بالعقد، وصوّر الرف.</p></sc-if>
+<span style="font-size:16px;font-weight:600">هل البلانوغرام مطبّق؟</span>
+<div style="display:flex;gap:10px"><button onClick="{{plYes}}" style="{{plYesS}}">نعم</button><button onClick="{{plNo}}" style="{{plNoS}}">لا</button></div>
+<sc-if value="{{planoNo}}" hint-placeholder-val="{{ false }}">
+<span style="font-size:15px;font-weight:600">سبب عدم تطبيق البلانوغرام</span>
+<sc-for list="{{plReasons}}" as="r" hint-placeholder-count="3"><button onClick="{{r.pick}}" style="{{r.style}}">{{r.l}}</button></sc-for>
+<sc-if value="{{needPlNote}}" hint-placeholder-val="{{ false }}"><input type="text" value="{{plNoteV}}" onInput="{{onPlNote}}" placeholder="اكتب السبب" aria-label="سبب آخر للبلانوغرام" style="height:48px;border:1px solid #bcd6c2;border-radius:10px;padding:0 12px;font-family:inherit;font-size:16px;background:#fff;color:#14532d"></sc-if>
+</sc-if>
+<span style="font-size:15px;font-weight:700">صوّر الرف كاملاً (الصورة هي التوضيح، واحدة على الأقل)</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><sc-for list="{{photos}}" as="p" hint-placeholder-count="1"><div style="position:relative;height:90px;border-radius:10px;background:#bfe8c9;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">{{p.l}}<button onClick="{{p.rm}}" aria-label="حذف الصورة" style="position:absolute;top:4px;right:4px;height:28px;padding:0 10px;border:0;border-radius:14px;background:#fff;color:#14532d;font-family:inherit;font-size:12px;font-weight:700">حذف</button><div style="position:absolute;left:0;right:0;bottom:0;background:#14532d;color:#fff;font-size:11px;font-weight:700;text-align:center;padding:4px 6px;direction:ltr">{{p.t}}</div></div></sc-for><button onClick="{{addPhoto}}" style="height:90px;border:2px dashed #2e9d4a;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:14px;font-weight:700">+ إضافة صورة</button></div>
+<p style="margin:0;font-size:13px;color:#4a5560;background:#e8f3ea;border-radius:10px;padding:8px 12px">يقارن النظام صورتك بالعقد عند الباك أوفس. إذا اختلفت إجابتك عن الصورة تُراجَع الزيارة، فاختر الإجابة الصحيحة وصوّر بوضوح.</p>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:600;color:#7a4b00;background:#fde7b8;border-radius:10px;padding:8px 12px">{{err}}</p></sc-if>
+</div>
+<button onClick="{{save}}" style="height:52px;border:0;border-radius:12px;background:#14532d;color:#f4f9f4;font-family:inherit;font-size:18px;font-weight:700">حفظ التأكيد</button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { mem: {}, tick: 0, cur: null, space: null, reason: '', note: '', plano: null, plReason: '', plNote: '', photos: [], err: '' };
+renderVals() {
+const logoOf = (name, size) => { const t = String(name || '').split('›').pop().toLowerCase().trim();
+const k = [['fonterra', 0], ['sidra', 1], ['anchor', 2], ['pert', 3], ['taft', 4], ['puratos', 6], ['sera', 7], ['sara', 7], ['anlene', 8], ['anelene', 8], ['foster', 9], ['palette', 10], ['dabur', 11], ['henkel', 12], ['higeen', 13], ['hygeen', 13], ['hobby', 14], ['hoppy', 14]].find((p) => t.includes(p[0]));
+const i = k ? k[1] : (/(^|\s)fa(\s|$)/.test(t) ? 5 : -1);
+const base = 'display:inline-flex;align-items:center;justify-content:center;flex:none;width:' + size + 'px;height:' + size + 'px;border-radius:10px;border:1px solid #d5e6d8;box-sizing:border-box;';
+if (i < 0) return { st: base + 'background:#bfe8c9;color:#14532d;font-weight:700;font-size:' + Math.round(size / 2.4) + 'px', ini: (t[0] || '?').toUpperCase() };
+return { st: base + 'background-color:#ffffff;background-image:url(/_blob/32082da9c2b6b441c1c2889e4ff06c75);background-repeat:no-repeat;background-size:400% 400%;background-position:' + (i % 4) / 3 * 100 + '% ' + Math.floor(i / 4) / 3 * 100 + '%', ini: '' }; };
+const LSX = { get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const mem0 = this.state.mem || {};
+const read = (k, d) => { const v = LSX.get(k); if (v !== null && v !== undefined) return v; return mem0[k] !== undefined ? mem0[k] : d; };
+if (!this._sy && !(typeof process !== 'undefined' && process.env && process.env.NO_SYNC)) { this._sy = true; const SK = ['awsat_curvisit', 'awsat_contracts', 'awsat_branches', 'awsat_routes', 'awsat_planos', 'awsat_cfg', 'awsat_itemimg', 'awsat_itemlife', 'awsat_spacerev', 'awsat_short_status', 'awsat_xsp', 'awsat_custloc', 'awsat_items', 'awsat_comps', 'awsat_accounts', 'awsat_session', 'awsat_market', 'awsat_notes']; const sg = () => { try { return SK.map((k) => { const v = window.localStorage.getItem(k) || ''; return v.length + ':' + v.slice(0, 40) + v.slice(-40); }).join('|'); } catch (e) { return ''; } }; const vidNow = () => { try { const v = JSON.parse(window.localStorage.getItem('awsat_curvisit') || 'null'); return (v && v.id) || 0; } catch (e) { return 0; } }; this._vd = vidNow(); this._sg = sg(); this._pt = setInterval(() => { try { const n = sg(); if (n !== this._sg) { this._sg = n; const vd = vidNow(); if (vd !== this._vd) { this._vd = vd; this.setState(Object.assign({ tick: Date.now() }, { cur: null, space: null, reason: '', note: '', plano: null, plReason: '', plNote: '', photos: [], err: '' })); } else { this.setState({ tick: Date.now() }); } } } catch (e) { } }, 1200); }
+const writeMany = (o, extra) => { const m = Object.assign({}, this.state.mem || {}); Object.keys(o).forEach((k) => { if (!LSX.set(k, o[k])) m[k] = o[k]; }); this.setState(Object.assign({ mem: m, tick: Date.now() }, extra || {})); };
+const z2 = (n) => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
+const st = this.state;
+const CX = (() => { let v = null; try { v = JSON.parse(read('awsat_curvisit', 'null')); } catch (e) { v = null; } return (v && v.code) ? { code: v.code, name: v.name || v.code, bid: v.bid || '', bn: v.bn || '', vid: v.id || 0, rp: v.rp || 'محمد علي' } : { code: '300031', name: 'Majidi Mall HM', bid: '', bn: '', vid: 0, rp: 'محمد علي' }; })();
+const CXTXT = CX.name + ' - ' + CX.code + (CX.bn ? ' - ' + CX.bn : '');
+const z2c = (n) => String(n).padStart(2, '0');
+const todayI = (() => { const d = new Date(); return d.getFullYear() + '-' + z2c(d.getMonth() + 1) + '-' + z2c(d.getDate()); })();
+let ctrs = null; try { ctrs = JSON.parse(read('awsat_contracts', 'null')); } catch (e) { ctrs = null; }
+let cfound = null; if (Array.isArray(ctrs)) { const mine = ctrs.filter((c) => (c.custs || []).includes(CX.code)); cfound = mine.find((c) => (!c.from || c.from <= todayI) && (!c.to || c.to >= todayI)) || mine[0] || null; }
+const effI = (items, cd, bid) => { const key = cd + '|' + bid; const spec = bid ? items.filter((i) => i.br === key) : []; const sb = spec.map((i) => i.b); return spec.concat(items.filter((i) => !i.br && !sb.includes(i.b))); };
+const CN = cfound ? cfound.no : 'CN-001'; const CUST = CX.code;
+const BR0 = [{ n: 'Fonterra', items: [{ c: 'حليب', t: 'بلوك', ds: ['كندولة'] }, { c: 'جبن', t: 'بلوك', ds: [] }] }, { n: 'Henkel › Pert', items: [{ c: 'كل الأصناف', t: 'نص بلوك', ds: [] }] }, { n: 'HiGeen', items: [{ c: 'كل الأصناف', t: '', ds: ['عرض أرضي'] }] }];
+const grpB = {}; (cfound ? effI(cfound.items || [], CX.code, CX.bid) : []).forEach((it) => { (grpB[it.b] = grpB[it.b] || []).push({ c: it.c || 'كل الأصناف', t: it.t || '', ds: it.ds || [] }); });
+const BR = cfound ? Object.keys(grpB).map((b) => ({ n: b, items: grpB[b] })) : (Array.isArray(ctrs) ? [] : BR0);
+const REASONS = ['رفض العميل', 'شركات المنافسين شاغلة', 'العميل لم يعطنا مجالاً', 'المنتج غير متوفر', 'أخرى'];
+const PLREASONS = ['رفض العميل', 'المساحة لا توجد', 'أخرى'];
+const ZPAL = ['#bfe8c9', '#cfe3f5', '#fde7b8', '#e3d7f2', '#f6d3d3', '#d6efe8'];
+const shelfLayout = (n, zones) => { const N = Math.max(0, Math.min(10, parseInt(n, 10) || 0)); const zs = (zones || []).slice().sort((a, b) => a.from - b.from); const cells = []; const gray = (r) => ({ n: 'رف ' + r, c: 'غير محدد', style: 'grid-row:' + r + ';background:#f1f1f1;color:#7a7a7a;border:1px dashed #c9c9c9;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px' }); let cur = 1;
+zs.forEach((z, i) => { for (; cur < z.from && cur <= N; cur++) cells.push(gray(cur)); if (z.to <= N) { cells.push({ n: z.from === z.to ? 'رف ' + z.from : 'الرفوف ' + z.from + '-' + z.to, c: z.c, style: 'grid-row:' + z.from + ' / span ' + (z.to - z.from + 1) + ';background:' + ZPAL[i % ZPAL.length] + ';border:2px solid #14532d;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:700;color:#14532d' }); cur = z.to + 1; } });
+for (; cur <= N; cur++) cells.push(gray(cur)); return { gridStyle: 'display:grid;grid-template-rows:repeat(' + Math.max(N, 1) + ',42px);gap:5px;border:3px solid #14532d;border-radius:10px;padding:6px;background:#fff', cells: cells }; };
+const BASE_PL = [{ b: 'Fonterra', contract: 'CN-001', custs: ['300031'], shelves: '5', zones: [{ from: 1, to: 1, c: 'حليب 2.25 كغم (جيس) - الرف كامل' }, { from: 2, to: 4, c: 'حليب 400 غم' }, { from: 5, to: 5, c: 'قوطية 2.5 كغم' }], img: '' }];
+let planos = BASE_PL; try { const x = JSON.parse(read('awsat_planos', 'null')); if (Array.isArray(x)) planos = x; } catch (e) { planos = BASE_PL; }
+let revs = {}; try { revs = JSON.parse(read('awsat_spacerev', '{}')); } catch (e) { revs = {}; }
+let saved = {}; try { saved = JSON.parse(read('awsat_spaceconf', '{}')); } catch (e) { saved = {}; }
+const keyOf = (b) => CX.vid + '|' + CN + '|' + CUST + '|' + (CX.bid || '') + '|' + b;
+const tagSt = (disp) => 'font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;white-space:nowrap;' + (disp ? 'color:#14532d;background:#fff;border:1px solid #14532d' : 'color:#fff;background:#14532d');
+const spaceTxt = (items) => items.map((x) => x.c + ': ' + [x.t].filter(Boolean).concat(x.ds).join(' + ')).join(' - ');
+const chipOk = 'font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;white-space:nowrap;color:#14532d;background:#bfe8c9';
+const chipBad = 'font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;white-space:nowrap;color:#fff;background:#9a3b2e';
+const chipWait = 'font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;white-space:nowrap;color:#7a4b00;background:#fde7b8';
+const brands = BR.map((b) => { const sv = saved[keyOf(b.n)]; const rv = revs[keyOf(b.n)]; const ret = !!rv && rv.d === 'إرجاع للمروّج لإعادة التصوير'; const ok = sv && sv.space && sv.plano; const lg = logoOf(b.n, 44); return { n: b.n, ls: lg.st, li: lg.ini, sp: spaceTxt(b.items) + (rv ? ' | المدير: ' + rv.d : ''), st: ret ? 'مطلوب إعادة التصوير' : (sv ? (ok ? 'مطابق' : 'غير مطابق') : 'بانتظار التأكيد'), chip: ret ? chipBad : (sv ? (ok ? chipOk : chipBad) : chipWait), pick: () => this.setState({ cur: b.n, space: sv ? sv.space : null, reason: sv ? (sv.reason || '') : '', note: sv ? (sv.note || '') : '', plano: sv ? sv.plano : null, plReason: sv ? (sv.plReason || '') : '', plNote: sv ? (sv.plNote || '') : '', photos: sv ? (sv.photos || []) : [], err: '' }) }; });
+const done = BR.filter((b) => saved[keyOf(b.n)]).length;
+const cb = BR.find((b) => b.n === st.cur) || null;
+const lgc = cb ? logoOf(cb.n, 48) : { st: '', ini: '' };
+const pl = cb ? planos.find((p) => p.b === cb.n && (p.custs || []).includes(CUST)) : null;
+const lay = pl ? shelfLayout(pl.shelves, pl.zones) : { gridStyle: '', cells: [] };
+const rvc = cb ? revs[keyOf(cb.n)] : null;
+const cur = cb ? { rev: rvc ? rvc.d + (rvc.note ? ': ' + rvc.note : '') : '', hasRev: !!rvc, retRev: !!rvc && rvc.d === 'إرجاع للمروّج لإعادة التصوير', n: cb.n, ls: lgc.st, li: lgc.ini, items: cb.items.map((x) => ({ c: x.c, tags: [x.t].filter(Boolean).map((t) => ({ l: t, st: tagSt(false) })).concat(x.ds.map((t) => ({ l: t, st: tagSt(true) }))) })) } : { rev: '', hasRev: false, retRev: false, n: '', ls: '', li: '', items: [] };
+const on = 'flex:1;height:46px;border:0;border-radius:10px;background:#2e9d4a;color:#fff;font-family:inherit;font-size:16px;font-weight:700';
+const onNo = 'flex:1;height:46px;border:0;border-radius:10px;background:#9a3b2e;color:#fff;font-family:inherit;font-size:16px;font-weight:700';
+const off = 'flex:1;height:46px;border:1px solid #bcd6c2;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:16px;font-weight:600';
+const rOn = 'min-height:44px;border:0;border-radius:10px;background:#14532d;color:#fff;font-family:inherit;font-size:15px;font-weight:700;text-align:right;padding:0 14px';
+const rOff = 'min-height:44px;border:1px solid #bcd6c2;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:15px;font-weight:600;text-align:right;padding:0 14px';
+return { ctxTxt: CXTXT, noBr: BR.length === 0, noBrTxt: (Array.isArray(ctrs) && !cfound) ? 'لا يوجد عقد لهذا العميل. تضيفه الإدارة من العقود.' : 'لا مساحات متفق عليها لهذا الفرع بالعقد.', hasPlImg: !!pl && typeof pl.img === 'string' && !!pl.img, plImgSt: (pl && typeof pl.img === 'string' && pl.img) ? 'height:200px;border-radius:12px;border:2px solid #2e9d4a;background-color:#fff;background-image:url(' + pl.img + ');background-size:contain;background-repeat:no-repeat;background-position:center' : '', plImgTxt: pl ? 'صورة الرف المثالي: ' + pl.b : '', hasPl: !!pl, noPl: !!cb && !pl, plStyle: lay.gridStyle, plCells: lay.cells, plTitle: pl ? 'كندولة أو رف مرجعي: ' + pl.shelves + ' رفوف (الرف 1 هو الأعلى)' : '', isList: !cb, isDetail: !!cb, brands: brands, cur: cur,
+sumTxt: 'تم تأكيد ' + done + ' من ' + BR.length + ' براندات', sumStyle: 'border-radius:12px;padding:10px 14px;' + (done === BR.length ? 'background:#bfe8c9;color:#14532d;border:2px solid #2e9d4a' : 'background:#fde7b8;color:#7a4b00;border:2px solid #d9b56a'),
+back: () => this.setState({ cur: null, err: '' }),
+spYes: () => this.setState({ space: true, reason: '', note: '', err: '' }), spNo: () => this.setState({ space: false, err: '' }), spYesS: st.space === true ? on : off, spNoS: st.space === false ? onNo : off, spaceNo: st.space === false,
+reasons: REASONS.map((l) => ({ l: l, style: st.reason === l ? rOn : rOff, pick: () => this.setState({ reason: l, err: '' }) })), needNote: st.reason === 'أخرى', note: st.note, onNote: (e) => this.setState({ note: e.target.value, err: '' }),
+plYes: () => this.setState({ plano: true, plReason: '', plNote: '', err: '' }), plNo: () => this.setState({ plano: false, err: '' }), planoNo: st.plano === false, plReasons: PLREASONS.map((l) => ({ l: l, style: st.plReason === l ? rOn : rOff, pick: () => this.setState({ plReason: l, err: '' }) })), needPlNote: st.plReason === 'أخرى', plNoteV: st.plNote, onPlNote: (e) => this.setState({ plNote: e.target.value, err: '' }), plYesS: st.plano === true ? on : off, plNoS: st.plano === false ? onNo : off,
+photos: st.photos.map((t, i) => ({ l: 'صورة ' + (i + 1), t: t, rm: () => this.setState({ photos: st.photos.filter((x, j) => j !== i) }) })), addPhoto: () => this.setState({ photos: st.photos.concat([stamp()]), err: '' }),
+hasErr: !!st.err, err: st.err,
+save: () => { if (st.space === null) { this.setState({ err: 'أجب: هل المساحة موجودة حسب العقد؟' }); return; } if (st.space === false && !st.reason) { this.setState({ err: 'اختر سبب عدم تنفيذ المساحة' }); return; } if (st.space === false && st.reason === 'أخرى' && !st.note.trim()) { this.setState({ err: 'اكتب السبب' }); return; } if (st.plano === null) { this.setState({ err: 'أجب: هل البلانوغرام مطبّق؟' }); return; } if (st.plano === false && !st.plReason) { this.setState({ err: 'اختر سبب عدم تطبيق البلانوغرام' }); return; } if (st.plano === false && st.plReason === 'أخرى' && !st.plNote.trim()) { this.setState({ err: 'اكتب سبب عدم تطبيق البلانوغرام' }); return; } if (!st.photos.length) { this.setState({ err: 'أضف صورة واحدة على الأقل للرف' }); return; }
+const nm = Object.assign({}, saved); nm[keyOf(cb.n)] = { space: st.space, reason: st.space ? '' : st.reason, note: st.space ? '' : (st.reason === 'أخرى' ? st.note.trim() : ''), cn: CX.name, bn: CX.bn, rp: CX.rp, plano: st.plano, plReason: st.plano ? '' : st.plReason, plNote: st.plano ? '' : (st.plReason === 'أخرى' ? st.plNote.trim() : ''), photos: st.photos.slice(), at: stamp() };
+const nr = Object.assign({}, revs); delete nr[keyOf(cb.n)];
+writeMany({ awsat_spaceconf: JSON.stringify(nm), awsat_spacerev: JSON.stringify(nr) }, { cur: null, space: null, reason: '', note: '', plano: null, plReason: '', plNote: '', photos: [], err: '' }); } };
+}
+}
+</script>
+</body>
+</html>

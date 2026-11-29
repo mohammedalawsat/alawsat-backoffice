@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>البلانوغرام حسب البراند</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 20px 24px;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{inList}}" hint-placeholder-val="{{ true }}">
+<a href="Client.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع</a>
+<h1 style="margin:0;font-size:24px;font-weight:700">البلانوغرام حسب البراند</h1>
+<p style="margin:0;font-size:14px;color:#4a5560">براندات عقد هذا العميل. البلانوغرام يحدّده الباك أوفس لكل عقد، ونفّذه مثل المثبت تماماً.</p>
+<sc-for list="{{brands}}" as="b" hint-placeholder-count="3">
+<button onClick="{{b.pick}}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:12px 14px;font-family:inherit;color:#14532d;text-align:right"><span style="display:flex;align-items:center;gap:10px"><span style="{{b.ls}}">{{b.li}}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:700;direction:ltr;text-align:right">{{b.n}}</span><span style="font-size:13px;color:#4a5560">{{b.sh}}</span></span></span><span style="{{b.chip}}">{{b.st}}</span></button>
+</sc-for>
+</sc-if>
+<sc-if value="{{inDetail}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{back}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع للبراندات</button>
+<div style="display:flex;align-items:center;gap:12px"><span style="{{dt.ls}}">{{dt.li}}</span><h1 style="margin:0;font-size:22px;font-weight:700;direction:ltr">{{dt.n}}</h1></div>
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 0;min-height:0;overflow-y:auto">
+<div style="background:#14532d;color:#f4f9f4;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#bfe8c9">عدد الرفوف المحدد بالعقد</span><span style="font-size:22px;font-weight:700">{{dt.shelves}}</span></div>
+<span style="font-size:15px;font-weight:700">مساحة كل صنف</span>
+<sc-if value="{{dt.noSpace}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:600;color:#7a4b00;background:#fde7b8;border-radius:10px;padding:8px 12px">لم تحدّد الباك أوفس مساحات الأصناف لهذا البراند بعد.</p></sc-if>
+<sc-for list="{{dt.cats}}" as="c" hint-placeholder-count="4"><div style="background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-size:14px;font-weight:700;direction:ltr;text-align:right">{{c.n}}</span><span style="font-size:13px;font-weight:700;color:#4a5560;white-space:nowrap">{{c.sp}}</span></div></sc-for>
+<span style="font-size:16px;font-weight:600">هل نفّذت البلانوغرام مطابقاً للعقد؟</span>
+<div style="display:flex;gap:10px"><button onClick="{{yes}}" style="{{ys}}">نعم</button><button onClick="{{no}}" style="{{ns}}">لا</button></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<sc-for list="{{photos}}" as="p" hint-placeholder-count="1"><div style="position:relative;height:90px;border-radius:10px;background:#bfe8c9;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">{{p.l}}<button onClick="{{p.rm}}" aria-label="حذف الصورة" style="position:absolute;top:4px;right:4px;height:28px;padding:0 10px;border:0;border-radius:14px;background:#ffffff;color:#14532d;font-family:inherit;font-size:12px;font-weight:700">حذف</button><div style="position:absolute;left:0;right:0;bottom:0;background:#14532d;color:#ffffff;font-size:11px;font-weight:700;text-align:center;padding:4px 6px;direction:ltr">{{p.t}}</div></div></sc-for>
+<button onClick="{{addPhoto}}" style="height:90px;border:2px dashed #2e9d4a;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:14px;font-weight:700">+ صورة بعد التنفيذ</button>
+</div>
+</div>
+<button onClick="{{save}}" style="height:52px;border:0;border-radius:12px;background:#14532d;color:#f4f9f4;font-family:inherit;font-size:18px;font-weight:700">حفظ</button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { cur: null, done: {}, conf: {}, photos: {} };
+renderVals() {
+const logoOf = (name, size) => { const t = String(name || '').split('›').pop().toLowerCase().trim();
+const k = [['fonterra', 0], ['sidra', 1], ['anchor', 2], ['pert', 3], ['taft', 4], ['puratos', 6], ['sera', 7], ['sara', 7], ['anlene', 8], ['anelene', 8], ['foster', 9], ['palette', 10], ['dabur', 11], ['henkel', 12], ['higeen', 13], ['hygeen', 13], ['hobby', 14], ['hoppy', 14]].find((p) => t.includes(p[0]));
+const i = k ? k[1] : (/(^|\s)fa(\s|$)/.test(t) ? 5 : -1);
+const base = 'display:inline-flex;align-items:center;justify-content:center;flex:none;width:' + size + 'px;height:' + size + 'px;border-radius:10px;border:1px solid #d5e6d8;box-sizing:border-box;';
+if (i < 0) return { st: base + 'background:#bfe8c9;color:#14532d;font-weight:700;font-size:' + Math.round(size / 2.4) + 'px', ini: (t[0] || '?').toUpperCase() };
+return { st: base + 'background-color:#ffffff;background-image:url(/_blob/32082da9c2b6b441c1c2889e4ff06c75);background-repeat:no-repeat;background-size:400% 400%;background-position:' + (i % 4) / 3 * 100 + '% ' + Math.floor(i / 4) / 3 * 100 + '%', ini: '' }; };
+const CATS = {"Fonterra": ["Anchor Glass Jar", "Anchor Cream Cheese", "Anchor Milk Powder", "Anchor Butter", "Anelene Milk Powder"], "Henkel › Pert": ["Pert Shampoo 400 ML", "Pert Shampoo Men 360 ML", "Pert Shampoo 1L", "Pert Shampoo 600 ML", "Pert Conditioner 360 ML"], "HiGeen": ["Personal-Care", "Hand Sanitizer", "Hygiene-Care", "Liquid Soap", "Baby-Care", "Hand/Body Wash", "Oral-Care", "Fabric-Care", "Disinfectant", "Dishwashing Liquid", "Cotton Buds", "Wet Wipes", "Bar Soap", "Hair-Care", "Gloves"]};
+const PLANO = { 'Fonterra': { shelves: 4, cats: {} } };
+const names = Object.keys(CATS);
+const st = this.state, cur = st.cur;
+const chipOk = 'font-size:13px;font-weight:700;border-radius:8px;padding:2px 10px;color:#14532d;background:#bfe8c9;white-space:nowrap';
+const chipWait = 'font-size:13px;font-weight:700;border-radius:8px;padding:2px 10px;color:#7a4b00;background:#fde7b8;white-space:nowrap';
+const z = (n) => String(n).padStart(2, '0');
+const on = 'flex:1;height:44px;border:0;border-radius:10px;background:#2e9d4a;color:#fff;font-family:inherit;font-size:16px;font-weight:700';
+const noOn = 'flex:1;height:44px;border:0;border-radius:10px;background:#9a3b2e;color:#fff;font-family:inherit;font-size:16px;font-weight:700';
+const off = 'flex:1;height:44px;border:1px solid #bcd6c2;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:16px;font-weight:600';
+const brands = names.map((n) => { const p = PLANO[n]; return { n: n, ls: logoOf(n, 44).st, li: logoOf(n, 44).ini, sh: p ? 'الرفوف: ' + p.shelves : 'البلانوغرام غير محدد بعد', st: st.done[n] ? 'تم التنفيذ' : 'بانتظار التنفيذ', chip: st.done[n] ? chipOk : chipWait, pick: () => this.setState({ cur: n }) }; });
+const p = cur ? PLANO[cur] : null;
+const lg = cur ? logoOf(cur, 48) : { st: '', ini: '' };
+const dt = cur ? { n: cur, ls: lg.st, li: lg.ini, shelves: p ? p.shelves : 'غير محدد', noSpace: !p || Object.keys(p.cats).length === 0,
+cats: CATS[cur].map((c) => { const q = p && p.cats[c]; return { n: c, sp: q ? q.cm + ' سم - رف ' + (q.shelf || '—') : 'غير محددة' }; }) } : { n: '', ls: '', li: '', shelves: '', noSpace: false, cats: [] };
+const ph = cur ? (st.photos[cur] || []) : [];
+const cf = cur ? st.conf[cur] : undefined;
+return { inList: !cur, inDetail: !!cur, brands: brands, dt: dt,
+back: () => this.setState({ cur: null }),
+ys: cf === true ? on : off, ns: cf === false ? noOn : off,
+yes: () => { const n = Object.assign({}, st.conf); n[cur] = true; this.setState({ conf: n }); }, no: () => { const n = Object.assign({}, st.conf); n[cur] = false; this.setState({ conf: n }); },
+photos: ph.map((t, i) => ({ l: 'صورة ' + (i + 1), t: t, rm: () => { const n = Object.assign({}, st.photos); n[cur] = ph.filter((x, j) => j !== i); this.setState({ photos: n }); } })),
+addPhoto: () => { const d = new Date(); const t = d.getFullYear() + '/' + z(d.getMonth() + 1) + '/' + z(d.getDate()) + '  ' + z(d.getHours()) + ':' + z(d.getMinutes()); const n = Object.assign({}, st.photos); n[cur] = ph.concat([t]); this.setState({ photos: n }); },
+save: () => { const n = Object.assign({}, st.done); n[cur] = st.conf[cur] !== undefined; this.setState({ done: n, cur: null }); } };
+}
+}
+</script>
+</body>
+</html>

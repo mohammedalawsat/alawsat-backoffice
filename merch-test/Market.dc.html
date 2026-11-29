@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دراسة السوق</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 20px 24px;display:flex;flex-direction:column;gap:14px"><img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار الأوسط" style="position:absolute;top:46px;left:20px;width:44px;height:44px;object-fit:contain;background:#ffffff;border-radius:10px;border:1px solid #d5e6d8;z-index:2">
+<a href="Client.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع</a>
+<h1 style="margin:0;font-size:24px;font-weight:700">دراسة السوق</h1>
+<p style="margin:0;font-size:15px;color:#4a5560">{{ctxTxt}}. سعر المنافس بالدينار العراقي وعدد الواجهات (Faces)، ويُحفظ تلقائياً.</p>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:17px;font-weight:700">{{r.n}}</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<input type="text" inputmode="numeric" onKeyDown="{{noNeg}}" value="{{r.pv}}" onInput="{{r.setP}}" placeholder="السعر (د.ع)" aria-label="{{r.pl}}" style="height:44px;border:1px solid #bcd6c2;border-radius:10px;padding:0 12px;font-family:inherit;font-size:16px;background:#fff">
+<input type="text" inputmode="numeric" onKeyDown="{{noNeg}}" value="{{r.fv}}" onInput="{{r.setF}}" placeholder="Faces" aria-label="{{r.fl}}" style="height:44px;border:1px solid #bcd6c2;border-radius:10px;padding:0 12px;font-family:inherit;font-size:16px;background:#fff">
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:12px;font-weight:600;color:#14532d;background:#e8f3ea;border-radius:8px;padding:3px 10px">المنشأ: {{r.o}}</span><span style="font-size:12px;font-weight:600;color:#14532d;background:#e8f3ea;border-radius:8px;padding:3px 10px">المصنّع: {{r.mf}}</span><span style="font-size:12px;font-weight:600;color:#14532d;background:#e8f3ea;border-radius:8px;padding:3px 10px">الموزّع: {{r.ds}}</span></div>
+</div>
+</sc-for>
+<p style="margin:0;font-size:13px;color:#4a5560">قائمة المنافسين ومنشأهم وشركتهم المصنّعة وموزّعهم تُدار من لوحة المدير فقط.</p>
+<div style="flex-grow:1"></div>
+<a href="Client.dc.html" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;background:#14532d;color:#f4f9f4;font-size:18px;font-weight:700;text-decoration:none">حفظ ورجوع</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { mem: {}, tick: 0 };
+renderVals() {
+const LSX = { get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const mem0 = this.state.mem || {};
+const read = (k, d) => { const v = LSX.get(k); if (v !== null && v !== undefined) return v; return mem0[k] !== undefined ? mem0[k] : d; };
+const writeMany = (o, extra) => { const m = Object.assign({}, this.state.mem || {}); Object.keys(o).forEach((k) => { if (!LSX.set(k, o[k])) m[k] = o[k]; }); this.setState(Object.assign({ mem: m, tick: Date.now() }, extra || {})); };
+const z2 = (n) => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
+const CX = (() => { let v = null; try { v = JSON.parse(read('awsat_curvisit', 'null')); } catch (e) { v = null; } return (v && v.code) ? { code: v.code, name: v.name || v.code, bid: v.bid || '', bn: v.bn || '', vid: v.id || 0, rp: v.rp || 'محمد علي' } : { code: '300031', name: 'Majidi Mall HM', bid: '', bn: '', vid: 0, rp: 'محمد علي' }; })();
+const CXTXT = CX.name + ' - ' + CX.code + (CX.bn ? ' - ' + CX.bn : '');
+if (!this._sy && !(typeof process !== 'undefined' && process.env && process.env.NO_SYNC)) { this._sy = true; const SK = ['awsat_curvisit', 'awsat_comps', 'awsat_market', 'awsat_notes', 'awsat_session']; const sg = () => { try { return SK.map((k) => { const v = window.localStorage.getItem(k) || ''; return v.length + ':' + v.slice(0, 40) + v.slice(-40); }).join('|'); } catch (e) { return ''; } }; const vidNow = () => { try { const v = JSON.parse(window.localStorage.getItem('awsat_curvisit') || 'null'); return (v && v.id) || 0; } catch (e) { return 0; } }; this._vd = vidNow(); this._sg = sg(); this._pt = setInterval(() => { try { const n = sg(); if (n !== this._sg) { this._sg = n; const vd = vidNow(); if (vd !== this._vd) { this._vd = vd; this.setState(Object.assign({ tick: Date.now() }, {})); } else { this.setState({ tick: Date.now() }); } } } catch (e) { } }, 1200); }
+const COMPS0 = [['Rainbow', '', '', ''], ['Nido', 'السعودية', 'نسلة', 'شركة المها'], ['Sadafco', '', '', ''], ['KDD', '', '', '']];
+let comps = COMPS0; try { const x = JSON.parse(read('awsat_comps', 'null')); if (Array.isArray(x) && x.length) comps = x.map((c) => [c.n, c.o || '', c.m || '', c.d || '']); } catch (e) { comps = COMPS0; }
+let all = {}; try { all = JSON.parse(read('awsat_market', '{}')); } catch (e) { all = {}; }
+const cur = all[CX.vid] || { rows: {} };
+const noNeg = (e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); };
+const setV = (name, key, val) => { const nr = Object.assign({}, cur.rows); nr[name] = Object.assign({}, nr[name] || {}); nr[name][key] = val; const na = Object.assign({}, all); na[CX.vid] = { vid: CX.vid, cc: CX.code, cn: CX.name, bn: CX.bn, rp: CX.rp, at: stamp(), rows: nr }; writeMany({ awsat_market: JSON.stringify(na) }); };
+const sh = (name, key) => { const x = (cur.rows[name] || {})[key]; return x ? Number(x).toLocaleString('en-US') : ''; };
+const rows = comps.map((c) => ({ n: c[0], o: c[1] || 'غير محدد', mf: c[2] || 'غير محدد', ds: c[3] || 'غير محدد', pl: 'سعر ' + c[0], fl: 'Faces ' + c[0], pv: sh(c[0], 'p'), fv: sh(c[0], 'f'), setP: (e) => setV(c[0], 'p', e.target.value.replace(/[^0-9]/g, '')), setF: (e) => setV(c[0], 'f', e.target.value.replace(/[^0-9]/g, '')) }));
+return { ctxTxt: CXTXT, noNeg: noNeg, rows: rows };
+}
+}
+</script>
+</body>
+</html>

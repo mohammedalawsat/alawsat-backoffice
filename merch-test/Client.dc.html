@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>داخل العميل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 20px 24px;display:flex;flex-direction:column;gap:10px"><img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار الأوسط" style="position:absolute;top:46px;left:20px;width:44px;height:44px;object-fit:contain;background:#ffffff;border-radius:10px;border:1px solid #d5e6d8;z-index:2">
+<div style="display:flex;flex-direction:column;gap:2px;margin-bottom:6px;padding-left:56px">
+<h1 style="margin:0;font-size:24px;font-weight:700">{{cName}}</h1>
+<p style="margin:0;font-size:14px;color:#4a5560">{{cSub}}</p>
+<sc-if value="{{hasLsTxt}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;font-weight:700;color:#9a3b2e;background:#fbeae6;border-radius:8px;padding:4px 10px">{{lsTxt}}</p></sc-if>
+</div>
+<a href="Contract.dc.html" style="display:block;background:#fff;border:1px solid #e1ddd2;border-radius:12px;padding:9px 16px;color:#14532d;text-decoration:none;font-size:16px;font-weight:600">معلومات العقد</a>
+<a href="Catalog.dc.html" style="display:block;background:#fff;border:1px solid #e1ddd2;border-radius:12px;padding:9px 16px;color:#14532d;text-decoration:none;font-size:16px;font-weight:600">كتالوج المواد والأسعار</a>
+<a href="Space.dc.html" style="display:block;background:#fff;border:1px solid #e1ddd2;border-radius:12px;padding:9px 16px;color:#14532d;text-decoration:none;font-size:16px;font-weight:600">تأكيد المساحات</a>
+<a href="PriceViol.dc.html" style="display:block;background:#fff;border:2px solid #8fd19e;border-radius:12px;padding:9px 16px;color:#14532d;text-decoration:none;font-size:16px;font-weight:700">مخالفات أسعار الرف</a>
+<a href="Extra.dc.html" style="{{xspStyle}}"><span>المساحات الإضافية</span><sc-if value="{{xspAlert}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:700;color:#fff;background:#9a3b2e;border-radius:8px;padding:2px 10px">{{xspTxt}}</span></sc-if></a>
+<a href="Market.dc.html" style="display:block;background:#fff;border:1px solid #e1ddd2;border-radius:12px;padding:9px 16px;color:#14532d;text-decoration:none;font-size:16px;font-weight:600">دراسة السوق (المنافسين)</a>
+<a href="Scan.dc.html" style="display:block;background:#fff;border:1px solid #e1ddd2;border-radius:12px;padding:9px 16px;color:#14532d;text-decoration:none;font-size:16px;font-weight:600">الجرد بالباركود</a>
+<a href="Shortages.dc.html" style="display:block;background:#fff;border:2px solid #9a3b2e;border-radius:12px;padding:9px 16px;color:#9a3b2e;text-decoration:none;font-size:16px;font-weight:700">النواقص</a>
+<a href="Notes.dc.html" style="display:block;background:#fff;border:1px solid #e1ddd2;border-radius:12px;padding:9px 16px;color:#14532d;text-decoration:none;font-size:16px;font-weight:600">الملاحظات والصور</a>
+<div style="flex-grow:1"></div>
+<a href="EndVisit.dc.html" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;background:#1f7a4d;color:#fff;font-size:18px;font-weight:700;text-decoration:none">إنهاء الزيارة</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { mem: {} };
+renderVals() {
+const LSX = { get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const mem0 = this.state.mem || {};
+const read = (k, d) => { const v = LSX.get(k); if (v !== null && v !== undefined) return v; return mem0[k] !== undefined ? mem0[k] : d; };
+let lsOk = false; try { const pv = 'p' + Date.now(); window.localStorage.setItem('awsat_probe', pv); lsOk = window.localStorage.getItem('awsat_probe') === pv; } catch (e) { lsOk = false; }
+if (!this._sy && !(typeof process !== 'undefined' && process.env && process.env.NO_SYNC)) { this._sy = true; const SK = ['awsat_curvisit', 'awsat_contracts', 'awsat_branches', 'awsat_routes', 'awsat_planos', 'awsat_cfg', 'awsat_itemimg', 'awsat_itemlife', 'awsat_spacerev', 'awsat_short_status', 'awsat_xsp', 'awsat_custloc', 'awsat_items', 'awsat_comps', 'awsat_accounts', 'awsat_session', 'awsat_market', 'awsat_notes']; const sg = () => { try { return SK.map((k) => { const v = window.localStorage.getItem(k) || ''; return v.length + ':' + v.slice(0, 40) + v.slice(-40); }).join('|'); } catch (e) { return ''; } }; const vidNow = () => { try { const v = JSON.parse(window.localStorage.getItem('awsat_curvisit') || 'null'); return (v && v.id) || 0; } catch (e) { return 0; } }; this._vd = vidNow(); this._sg = sg(); this._pt = setInterval(() => { try { const n = sg(); if (n !== this._sg) { this._sg = n; const vd = vidNow(); if (vd !== this._vd) { this._vd = vd; this.setState(Object.assign({ tick: Date.now() }, {})); } else { this.setState({ tick: Date.now() }); } } } catch (e) { } }, 1200); }
+const writeMany = (o, extra) => { const m = Object.assign({}, this.state.mem || {}); Object.keys(o).forEach((k) => { if (!LSX.set(k, o[k])) m[k] = o[k]; }); this.setState(Object.assign({ mem: m, tick: Date.now() }, extra || {})); };
+const z2 = (n) => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
+const isoX = (n) => { const t = new Date(Date.now() - n * 86400000); return t.getFullYear() + '-' + z2(t.getMonth() + 1) + '-' + z2(t.getDate()); };
+let CUR = '300031'; try { const vv = JSON.parse(read('awsat_curvisit', 'null')); if (vv && vv.code) CUR = vv.code; } catch (e) { }
+const CX = (() => { let v = null; try { v = JSON.parse(read('awsat_curvisit', 'null')); } catch (e) { v = null; } return (v && v.code) ? { code: v.code, name: v.name || v.code, bid: v.bid || '', bn: v.bn || '' } : { code: '300031', name: 'Majidi Mall HM', bid: '', bn: '' }; })();
+const CXTXT = CX.name + ' - ' + CX.code + (CX.bn ? ' - ' + CX.bn : '');
+const C = [['Majidi Mall HM', '300031', 'Key Account', 'Erbil', true], ['Hawre Market Royal Mall', '306257', 'Key Account', 'Erbil', false], ['Royal city complex', '131940', 'Key Account', 'Baghdad', false], ['Babylon market', '102751', 'Key Account', 'Baghdad', false], ['اسواق الزائر', '200220', 'Key Account', 'Basra', false], ['علوة السلام', '200128', 'WholeSale', 'Basra', false], ['الامل سنتر', '203237', 'Retail', 'Basra', false]];
+const CS = C.find((x) => x[1] === CX.code) || [CX.name, CX.code, '', ''];
+const BASE_XSP = [{ no: 'XS-001', custs: ['300031'], b: 'Fonterra', type: 'عرض أرضي', from: isoX(10), to: isoX(-20), note: '' }, { no: 'XS-002', custs: ['300031'], b: 'Henkel › Pert', type: 'كندولة', from: isoX(60), to: isoX(5), note: '' }];
+let contracts = BASE_XSP; try { const x = JSON.parse(read('awsat_xsp', 'null')); if (Array.isArray(x)) contracts = x; } catch (e) { contracts = BASE_XSP; }
+contracts = contracts.filter((x) => (x.custs || []).includes(CUR));
+let confs = {}; try { confs = JSON.parse(read('awsat_xspc', '{}')); } catch (e) { confs = {}; }
+const waiting = contracts.filter((x) => !(x.from > isoX(0)) && !(x.to < isoX(0)) && !confs[x.no + '|' + CUR]);
+return { lsTxt: lsOk ? '' : 'التخزين المشترك بين الشاشات لا يعمل: بيانات الزيارة لن تنتقل بين الشاشات', hasLsTxt: !lsOk, cName: CX.name, cSub: CX.code + (CS[2] ? ' - ' + CS[2] : '') + (CS[3] ? ' - ' + CS[3] : '') + (CX.bn ? ' - فرع: ' + CX.bn : ''), xspStyle: 'display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:9px 16px;color:#14532d;text-decoration:none;font-size:16px;font-weight:' + (waiting.length ? '700' : '600') + ';' + (waiting.length ? 'border:2px solid #9a3b2e' : 'border:1px solid #e1ddd2'), xspAlert: waiting.length > 0, xspTxt: waiting.length === 1 ? 'عندك مساحة إضافية' : 'عندك ' + waiting.length + ' مساحات إضافية' };
+}
+}
+</script>
+</body>
+</html>

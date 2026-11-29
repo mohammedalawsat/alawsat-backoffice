@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المساحات الإضافية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 20px 24px;display:flex;flex-direction:column;gap:10px"><img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار الأوسط" style="position:absolute;top:46px;left:20px;width:44px;height:44px;object-fit:contain;background:#ffffff;border-radius:10px;border:1px solid #d5e6d8;z-index:2">
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<a href="Client.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع</a>
+<h1 style="margin:0;font-size:24px;font-weight:700">المساحات الإضافية</h1>
+<p style="margin:0;font-size:14px;color:#4a5560">{{ctxTxt}}. عقود المساحات الإضافية تحددها الإدارة، وأنت تثبّت تنفيذها بالصور والتأكيد.</p>
+<sc-if value="{{hasAlert}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;font-weight:700;color:#9a3b2e;background:#fbeae6;border:2px solid #9a3b2e;border-radius:12px;padding:12px 14px">{{alertTxt}}</p></sc-if>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow-y:auto">
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;color:#4a5560;background:#fff;border:1px dashed #8fd19e;border-radius:12px;padding:16px">ما عندك مساحات إضافية لهذا العميل. تضيفها الإدارة بعقد، وتظهر لك هنا.</p></sc-if>
+<sc-for list="{{rows}}" as="x" hint-placeholder-count="2"><button onClick="{{x.pick}}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:12px 14px;font-family:inherit;color:#14532d;text-align:right"><span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="{{x.ls}}">{{x.li}}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:700;direction:ltr;text-align:right">{{x.b}}</span><span style="font-size:12px;color:#4a5560">{{x.type}} - {{x.from}} إلى {{x.to}}</span></span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="{{x.chip}}">{{x.st}}</span><span style="{{x.cchip}}">{{x.cst}}</span></span></button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{back}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع للمساحات</button>
+<div style="display:flex;align-items:center;gap:12px"><span style="{{cur.ls}}">{{cur.li}}</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:20px;font-weight:700;direction:ltr">{{cur.b}}</span><span style="font-size:13px;color:#4a5560">عقد {{cur.no}}</span></div></div>
+<div style="display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-height:0;overflow-y:auto">
+<div style="background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between"><span style="font-size:14px;color:#4a5560">نوع المساحة</span><span style="font-size:15px;font-weight:700">{{cur.type}}</span></div><div style="display:flex;justify-content:space-between"><span style="font-size:14px;color:#4a5560">من</span><span style="font-size:15px;font-weight:700;direction:ltr">{{cur.from}}</span></div><div style="display:flex;justify-content:space-between"><span style="font-size:14px;color:#4a5560">إلى</span><span style="font-size:15px;font-weight:700;direction:ltr">{{cur.to}}</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#4a5560">حالة العقد</span><span style="{{cur.chip}}">{{cur.st}}</span></div><div style="display:flex;justify-content:space-between"><span style="font-size:14px;color:#4a5560">المتبقي</span><span style="font-size:15px;font-weight:700">{{cur.left}}</span></div></div>
+<sc-if value="{{cur.hasNote}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:600;color:#14532d;background:#e8f3ea;border-radius:8px;padding:8px 12px">ملاحظة الإدارة: {{cur.note}}</p></sc-if>
+<sc-if value="{{cur.expired}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:600;color:#4a5560;background:#e5e7e5;border-radius:10px;padding:10px 14px">العقد منتهي، لا يمكن تأكيد تنفيذه. إذا تحتاج تمديده تواصل مع الإدارة.</p></sc-if>
+<sc-if value="{{cur.notStarted}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:600;color:#7a4b00;background:#fde7b8;border-radius:10px;padding:10px 14px">العقد لم يبدأ بعد، تثبّت التنفيذ من تاريخ البداية.</p></sc-if>
+<sc-if value="{{cur.done}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:700;color:#14532d;background:#bfe8c9;border-radius:10px;padding:10px 14px">تم تأكيد التنفيذ بتاريخ {{cur.doneAt}}.</p></sc-if>
+<sc-if value="{{cur.canConfirm}}" hint-placeholder-val="{{ false }}"><span style="font-size:15px;font-weight:700">صور التنفيذ (مطلوبة)</span></sc-if>
+<sc-if value="{{showPhotos}}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><sc-for list="{{photos}}" as="p" hint-placeholder-count="1"><div style="position:relative;height:90px;border-radius:10px;background:#bfe8c9;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">{{p.l}}<sc-if value="{{p.canRm}}" hint-placeholder-val="{{ false }}"><button onClick="{{p.rm}}" aria-label="حذف الصورة" style="position:absolute;top:4px;right:4px;height:28px;padding:0 10px;border:0;border-radius:14px;background:#fff;color:#14532d;font-family:inherit;font-size:12px;font-weight:700">حذف</button></sc-if><div style="position:absolute;left:0;right:0;bottom:0;background:#14532d;color:#fff;font-size:11px;font-weight:700;text-align:center;padding:4px 6px;direction:ltr">{{p.t}}</div></div></sc-for><sc-if value="{{cur.canConfirm}}" hint-placeholder-val="{{ false }}"><button onClick="{{addPhoto}}" style="height:90px;border:2px dashed #2e9d4a;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:14px;font-weight:700">+ صورة التنفيذ</button></sc-if></div></sc-if>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:600;color:#7a4b00;background:#fde7b8;border-radius:10px;padding:8px 12px">{{err}}</p></sc-if>
+</div>
+<sc-if value="{{cur.canConfirm}}" hint-placeholder-val="{{ false }}"><button onClick="{{confirm}}" style="height:52px;border:0;border-radius:12px;background:#14532d;color:#f4f9f4;font-family:inherit;font-size:18px;font-weight:700">تأكيد التنفيذ</button></sc-if>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { mem: {}, tick: 0, cur: null, photos: [], err: '' };
+renderVals() {
+const logoOf = (name, size) => { const t = String(name || '').split('›').pop().toLowerCase().trim();
+const k = [['fonterra', 0], ['sidra', 1], ['anchor', 2], ['pert', 3], ['taft', 4], ['puratos', 6], ['sera', 7], ['sara', 7], ['anlene', 8], ['anelene', 8], ['foster', 9], ['palette', 10], ['dabur', 11], ['henkel', 12], ['higeen', 13], ['hygeen', 13], ['hobby', 14], ['hoppy', 14]].find((p) => t.includes(p[0]));
+const i = k ? k[1] : (/(^|\s)fa(\s|$)/.test(t) ? 5 : -1);
+const base = 'display:inline-flex;align-items:center;justify-content:center;flex:none;width:' + size + 'px;height:' + size + 'px;border-radius:10px;border:1px solid #d5e6d8;box-sizing:border-box;';
+if (i < 0) return { st: base + 'background:#bfe8c9;color:#14532d;font-weight:700;font-size:' + Math.round(size / 2.4) + 'px', ini: (t[0] || '?').toUpperCase() };
+return { st: base + 'background-color:#ffffff;background-image:url(/_blob/32082da9c2b6b441c1c2889e4ff06c75);background-repeat:no-repeat;background-size:400% 400%;background-position:' + (i % 4) / 3 * 100 + '% ' + Math.floor(i / 4) / 3 * 100 + '%', ini: '' }; };
+const LSX = { get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const mem0 = this.state.mem || {};
+const read = (k, d) => { const v = LSX.get(k); if (v !== null && v !== undefined) return v; return mem0[k] !== undefined ? mem0[k] : d; };
+if (!this._sy && !(typeof process !== 'undefined' && process.env && process.env.NO_SYNC)) { this._sy = true; const SK = ['awsat_curvisit', 'awsat_contracts', 'awsat_branches', 'awsat_routes', 'awsat_planos', 'awsat_cfg', 'awsat_itemimg', 'awsat_itemlife', 'awsat_spacerev', 'awsat_short_status', 'awsat_xsp', 'awsat_custloc', 'awsat_items', 'awsat_comps', 'awsat_accounts', 'awsat_session', 'awsat_market', 'awsat_notes']; const sg = () => { try { return SK.map((k) => { const v = window.localStorage.getItem(k) || ''; return v.length + ':' + v.slice(0, 40) + v.slice(-40); }).join('|'); } catch (e) { return ''; } }; const vidNow = () => { try { const v = JSON.parse(window.localStorage.getItem('awsat_curvisit') || 'null'); return (v && v.id) || 0; } catch (e) { return 0; } }; this._vd = vidNow(); this._sg = sg(); this._pt = setInterval(() => { try { const n = sg(); if (n !== this._sg) { this._sg = n; const vd = vidNow(); if (vd !== this._vd) { this._vd = vd; this.setState(Object.assign({ tick: Date.now() }, { cur: null, photos: [], err: '' })); } else { this.setState({ tick: Date.now() }); } } } catch (e) { } }, 1200); }
+const writeMany = (o, extra) => { const m = Object.assign({}, this.state.mem || {}); Object.keys(o).forEach((k) => { if (!LSX.set(k, o[k])) m[k] = o[k]; }); this.setState(Object.assign({ mem: m, tick: Date.now() }, extra || {})); };
+const z2 = (n) => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
+const isoX = (n) => { const t = new Date(Date.now() - n * 86400000); return t.getFullYear() + '-' + z2(t.getMonth() + 1) + '-' + z2(t.getDate()); };
+let CUR = '300031'; try { const vv = JSON.parse(read('awsat_curvisit', 'null')); if (vv && vv.code) CUR = vv.code; } catch (e) { }
+const CX = (() => { let v = null; try { v = JSON.parse(read('awsat_curvisit', 'null')); } catch (e) { v = null; } return (v && v.code) ? { code: v.code, name: v.name || v.code, bid: v.bid || '', bn: v.bn || '' } : { code: '300031', name: 'Majidi Mall HM', bid: '', bn: '' }; })();
+const CXTXT = CX.name + ' - ' + CX.code + (CX.bn ? ' - ' + CX.bn : '');
+
+const BASE_XSP = [{ no: 'XS-001', custs: ['300031'], b: 'Fonterra', type: 'عرض أرضي', from: isoX(10), to: isoX(-20), note: '' }, { no: 'XS-002', custs: ['300031'], b: 'Henkel › Pert', type: 'كندولة', from: isoX(60), to: isoX(5), note: '' }];
+let contracts = BASE_XSP; try { const x = JSON.parse(read('awsat_xsp', 'null')); if (Array.isArray(x)) contracts = x; } catch (e) { contracts = BASE_XSP; }
+contracts = contracts.filter((x) => (x.custs || []).includes(CUR));
+let confs = {}; try { confs = JSON.parse(read('awsat_xspc', '{}')); } catch (e) { confs = {}; }
+const statusOf = (x) => { const t = isoX(0); return x.from > t ? 'لم يبدأ' : (x.to < t ? 'منتهي' : 'ساري'); };
+const daysLeft = (x) => Math.round((new Date(x.to + 'T00:00:00').getTime() - new Date(isoX(0) + 'T00:00:00').getTime()) / 86400000);
+const st = this.state;
+const chipOf = (s) => 'font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;white-space:nowrap;' + (s === 'ساري' ? 'color:#14532d;background:#bfe8c9' : (s === 'منتهي' ? 'color:#4a5560;background:#e5e7e5' : 'color:#7a4b00;background:#fde7b8'));
+const keyOf = (x) => x.no + '|' + CUR;
+const rows = contracts.map((x) => { const s = statusOf(x); const cf = confs[keyOf(x)]; const lg = logoOf(x.b, 40); return { b: x.b, type: x.type, from: x.from, to: x.to, st: s, chip: chipOf(s), ls: lg.st, li: lg.ini, cst: cf ? 'تم التأكيد' : (s === 'ساري' ? 'بانتظار تأكيدك' : '—'), cchip: 'font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;white-space:nowrap;' + (cf ? 'color:#14532d;background:#e8f3ea' : (s === 'ساري' ? 'color:#fff;background:#9a3b2e' : 'color:#4a5560;background:#fff')), pick: () => this.setState({ cur: x.no, photos: cf ? (cf.photos || []) : [], err: '' }) }; });
+const waiting = contracts.filter((x) => statusOf(x) === 'ساري' && !confs[keyOf(x)]);
+const cx = contracts.find((x) => x.no === st.cur) || null;
+let cur = { b: '', no: '', type: '', from: '', to: '', st: '', chip: '', left: '', ls: '', li: '', hasNote: false, note: '', expired: false, notStarted: false, done: false, doneAt: '', canConfirm: false };
+if (cx) { const s = statusOf(cx); const cf = confs[keyOf(cx)]; const lg = logoOf(cx.b, 48); const dl = daysLeft(cx); cur = { b: cx.b, no: cx.no, type: cx.type, from: cx.from, to: cx.to, st: s, chip: chipOf(s), ls: lg.st, li: lg.ini, left: s === 'ساري' ? (dl === 0 ? 'ينتهي اليوم' : dl + ' يوم') : (s === 'منتهي' ? 'منتهي منذ ' + Math.abs(dl) + ' يوم' : 'يبدأ بعد ' + Math.abs(Math.round((new Date(cx.from + 'T00:00:00').getTime() - new Date(isoX(0) + 'T00:00:00').getTime()) / 86400000)) + ' يوم'), hasNote: !!cx.note, note: cx.note || '', expired: s === 'منتهي' && !cf, notStarted: s === 'لم يبدأ', done: !!cf, doneAt: cf ? cf.at : '', canConfirm: s === 'ساري' && !cf }; }
+const phs = st.photos.map((t, i) => ({ l: 'صورة ' + (i + 1), t: t, canRm: cur.canConfirm, rm: () => this.setState({ photos: st.photos.filter((x, j) => j !== i), err: '' }) }));
+return { ctxTxt: CXTXT, isList: !cx, isDetail: !!cx, rows: rows, empty: contracts.length === 0, hasAlert: waiting.length > 0, alertTxt: 'عندك ' + (waiting.length === 1 ? 'مساحة إضافية' : waiting.length + ' مساحات إضافية') + ' بعقد ساري: ' + waiting.map((x) => x.b + ' - ' + x.type).join('، ') + '. ثبّت تنفيذها بالصور والتأكيد.',
+back: () => this.setState({ cur: null, photos: [], err: '' }), cur: cur, photos: phs, showPhotos: !!cx && (phs.length > 0 || cur.canConfirm), addPhoto: () => this.setState({ photos: st.photos.concat([stamp()]), err: '' }), hasErr: !!st.err, err: st.err,
+confirm: () => { if (!cx || !cur.canConfirm) return; if (!st.photos.length) { this.setState({ err: 'أضف صورة واحدة على الأقل لتنفيذ المساحة قبل التأكيد' }); return; } const nm = Object.assign({}, confs); nm[keyOf(cx)] = { photos: st.photos.slice(), at: stamp() }; writeMany({ awsat_xspc: JSON.stringify(nm) }, { cur: null, photos: [], err: '' }); } };
+}
+}
+</script>
+</body>
+</html>

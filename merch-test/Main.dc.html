@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تسجيل الدخول</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 28px;display:flex;flex-direction:column;justify-content:center;gap:28px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار Al Awsat" style="width:160px;height:160px;object-fit:contain;align-self:center;background:#ffffff;border-radius:20px">
+<p style="margin:0;font-size:16px;color:#4a5560">نظام تنفيذ أعمال المروّجين</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="u" style="font-size:15px;font-weight:600">اسم المستخدم</label>
+<input id="u" type="text" value="{{u}}" onInput="{{onU}}" autocomplete="username" style="height:48px;border:1px solid #cfc9bb;border-radius:10px;padding:0 14px;font-family:inherit;font-size:16px;background:#fff">
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="p" style="font-size:15px;font-weight:600">كلمة المرور</label>
+<input id="p" type="password" value="{{p}}" onInput="{{onP}}" autocomplete="current-password" style="height:48px;border:1px solid #cfc9bb;border-radius:10px;padding:0 14px;font-family:inherit;font-size:16px;background:#fff">
+</div>
+<button onClick="{{onRm}}" aria-label="تذكرني على هذا الجهاز" style="display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font-family:inherit;font-size:15px;font-weight:600;color:#14532d;cursor:pointer;text-align:right"><span style="{{rmBox}}">{{rmMark}}</span>تذكرني على هذا الجهاز</button>
+<sc-if value="{{rm}}" hint-placeholder-val="{{ false }}"><p style="margin:-14px 0 0;font-size:12px;color:#7a4b00;background:#fde7b8;border-radius:8px;padding:6px 10px">يُحفظ اسم المستخدم وكلمة المرور على هذا الجهاز فقط. لا تفعّلها على جهاز مشترك.</p></sc-if>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:700;color:#9a3b2e;background:#fbeae6;border:2px solid #9a3b2e;border-radius:10px;padding:10px 14px">{{err}}</p></sc-if>
+<button onClick="{{login}}" style="display:flex;align-items:center;justify-content:center;height:52px;border:0;border-radius:12px;background:#14532d;color:#f4f9f4;font-family:inherit;font-size:18px;font-weight:700;cursor:pointer">دخول</button>
+<a id="goDash" href="Dashboard.dc.html" style="display:none">متابعة</a>
+<a id="goPromo" href="Promoter.dc.html" style="display:none">متابعة</a>
+<p style="margin:0;font-size:12px;color:#7a7a7a;text-align:center">للتجربة: m.ali أو a.saad أو k.ahmed (مروّج رفوف)، و nour.h أو zainab.k أو reem.a (مروّجة مبيعات) بكلمة مرور 123456. كل نوع يفتح واجهته فقط.</p>
+<p style="margin:0;font-size:13px;color:#4a5560;text-align:center">يمكنك الدخول بدون إنترنت بعد أول تسجيل دخول على هذا الجهاز.</p>
+<p style="position:absolute;left:0;right:0;bottom:24px;margin:0;text-align:center;direction:ltr;font-size:14px;letter-spacing:0.5px;color:#4a5560"><span style="font-weight:700;color:#14532d">R</span> by Mallooki</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { mem: {}, tick: 0, u: '', p: '', err: '', rm: false };
+renderVals() {
+const LSX = { get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const mem0 = this.state.mem || {};
+const read = (k, d) => { const v = LSX.get(k); if (v !== null && v !== undefined) return v; return mem0[k] !== undefined ? mem0[k] : d; };
+const writeMany = (o, extra) => { const m = Object.assign({}, this.state.mem || {}); Object.keys(o).forEach((k) => { if (!LSX.set(k, o[k])) m[k] = o[k]; }); this.setState(Object.assign({ mem: m, tick: Date.now() }, extra || {})); };
+const z2 = (n) => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
+const hashPw = (pw) => { let h = 5381; const t = 'awsat|' + pw; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(16); };
+const DEF = [{ name: 'محمد علي', user: 'm.ali', h: hashPw('123456'), branch: 'Erbil', off: false, locked: false }, { name: 'أحمد سعد', user: 'a.saad', h: hashPw('123456'), branch: 'Baghdad', off: false, locked: false }, { name: 'خالد أحمد', user: 'k.ahmed', h: hashPw('123456'), branch: 'Basra', off: false, locked: false }];
+let accts = DEF; try { const x = JSON.parse(read('awsat_accounts', 'null')); if (Array.isArray(x) && x.length) accts = x; } catch (e) { accts = DEF; }
+const enc = (t) => { try { return btoa(unescape(encodeURIComponent(t))); } catch (e) { return ''; } };
+const dec = (t) => { try { return decodeURIComponent(escape(atob(t))); } catch (e) { return ''; } };
+let rem = null; try { rem = JSON.parse(read('awsat_remember', 'null')); } catch (e) { rem = null; }
+if (!this._rf) { this._rf = true; if (rem && rem.u) { this.state.u = rem.u; this.state.p = rem.p ? dec(rem.p) : ''; this.state.rm = true; } }
+const st = this.state;
+let promoList = null; try { const x = JSON.parse(read('awsat_promo_staff', 'null')); if (Array.isArray(x)) promoList = x; } catch (e) { promoList = null; }
+if (!promoList) promoList = [{ n: 'نور حسين', u: 'nour.h', h: hashPw('123456') }, { n: 'زينب كريم', u: 'zainab.k', h: hashPw('123456') }, { n: 'ريم أحمد', u: 'reem.a', h: hashPw('123456') }];
+const login = () => { const u = st.u.trim().toLowerCase(); const a = accts.find((x) => (x.user || '').toLowerCase() === u); if (!u || !st.p) { this.setState({ err: 'اكتب اسم المستخدم وكلمة المرور' }); return; }
+const pr = !a ? promoList.find((x) => (x.u || '').toLowerCase() === u) : null;
+if (pr) { if (!pr.h || pr.h !== hashPw(st.p)) { this.setState({ err: 'اسم المستخدم أو كلمة المرور غير صحيحة', p: '' }); return; } writeMany({ awsat_session: JSON.stringify({ name: pr.n, user: pr.u, type: 'promo', at: stamp() }), awsat_promo_me: JSON.stringify(pr.n), awsat_remember: st.rm ? JSON.stringify({ u: st.u.trim(), p: enc(st.p) }) : 'null' }, { err: '', p: st.rm ? st.p : '' }); setTimeout(() => { try { const el = document.getElementById('goPromo'); if (el) el.click(); } catch (e) { } }, 0); return; } if (!a || a.h !== hashPw(st.p)) { if (rem && rem.u && rem.u.toLowerCase() === u) { LSX.set('awsat_remember', JSON.stringify({ u: rem.u, p: '' })); } this.setState({ err: 'اسم المستخدم أو كلمة المرور غير صحيحة', p: '' }); return; } if (a.off) { this.setState({ err: 'الحساب موقوف. راجع المدير.' }); return; } if (a.locked) { this.setState({ err: 'الجهاز مقفل. راجع المدير ليفتحه.' }); return; }
+let lg = {}; try { lg = JSON.parse(read('awsat_logins', '{}')); } catch (e) { lg = {}; } const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : ''; const dev = ((/Android|iPhone|iPad|Windows|Macintosh|Linux/.exec(ua) || ['جهاز'])[0]) + ' / ' + ((/Edg|Chrome|Firefox|Safari/.exec(ua) || [''])[0]); lg[a.name] = { at: stamp(), device: dev };
+writeMany({ awsat_session: JSON.stringify({ name: a.name, user: a.user, branch: a.branch || '', at: stamp() }), awsat_logins: JSON.stringify(lg), awsat_remember: st.rm ? JSON.stringify({ u: st.u.trim(), p: enc(st.p) }) : 'null' }, { err: '', p: st.rm ? st.p : '' }); setTimeout(() => { try { const el = document.getElementById('goDash'); if (el) el.click(); } catch (e) { } }, 0); };
+return { rm: st.rm, rmMark: st.rm ? '✓' : '', rmBox: 'display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-size:16px;font-weight:700;box-sizing:border-box;border:2px solid #14532d;' + (st.rm ? 'background:#14532d;color:#fff' : 'background:#fff;color:#14532d'), onRm: () => { if (st.rm) LSX.set('awsat_remember', 'null'); this.setState({ rm: !st.rm }); }, u: st.u, p: st.p, onU: (e) => this.setState({ u: e.target.value, err: '' }), onP: (e) => this.setState({ p: e.target.value, err: '' }), hasErr: !!st.err, err: st.err, login: login };
+}
+}
+</script>
+</body>
+</html>

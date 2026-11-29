@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الرئيسية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 24px;display:flex;flex-direction:column;gap:18px;overflow-y:auto">
+<div style="display:flex;flex-direction:column;gap:4px">
+<img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار Al Awsat" style="width:72px;height:72px;object-fit:contain;background:#ffffff;border-radius:14px;margin-bottom:8px">
+<h1 style="margin:0;font-size:28px;font-weight:700">مرحباً {{who}}</h1>
+<a href="Main.dc.html" onClick="{{logout}}" style="align-self:flex-start;font-size:13px;font-weight:700;color:#14532d;text-decoration:underline">تسجيل الخروج</a>
+<p style="margin:0;font-size:15px;color:#4a5560">اختر ما تريد البدء به</p>
+</div>
+<sc-if value="{{hasTg}}" hint-placeholder-val="{{ false }}"><div style="background:#fff;border:1px solid #d5e6d8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700">هدفك هذا الشهر</span><span style="font-size:14px;font-weight:700">{{tgTxt}}</span></div><div style="height:10px;border-radius:5px;background:#e8f3ea;overflow:hidden"><div style="{{tgBar}}"></div></div><span style="font-size:12px;color:#4a5560">{{tgSub}}</span></div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<a href="NewVisit.dc.html" style="display:flex;flex-direction:column;justify-content:center;gap:8px;height:140px;border-radius:16px;background:#8fd19e;color:#14532d;text-decoration:none;padding:16px;box-sizing:border-box"><span style="font-size:36px;font-weight:700">+</span><span style="font-size:18px;font-weight:700">زيارة جديدة</span></a>
+<a href="Customers.dc.html" style="display:flex;flex-direction:column;justify-content:center;gap:8px;height:140px;border-radius:16px;background:#fff;border:1px solid #e1ddd2;color:#14532d;text-decoration:none;padding:16px;box-sizing:border-box"><span style="font-size:18px;font-weight:700">العملاء</span><span style="font-size:14px;color:#4a5560">روت الزيارة</span></a>
+<a href="Reports.dc.html" style="display:flex;flex-direction:column;justify-content:center;gap:8px;height:140px;border-radius:16px;background:#fff;border:1px solid #e1ddd2;color:#14532d;text-decoration:none;padding:16px;box-sizing:border-box"><span style="font-size:18px;font-weight:700">التقارير</span><span style="font-size:14px;color:#4a5560">ملخص أدائي</span></a>
+<a href="Visits.dc.html" style="display:flex;flex-direction:column;justify-content:center;gap:8px;height:140px;border-radius:16px;background:#fff;border:1px solid #e1ddd2;color:#14532d;text-decoration:none;padding:16px;box-sizing:border-box"><span style="font-size:18px;font-weight:700">الزيارات السابقة</span><span style="font-size:14px;color:#4a5560">سجل الزيارات</span></a>
+</div>
+<a href="Sync.dc.html" style="{{syncStyle}}"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{syncTitle}}</span><span style="font-size:13px">{{syncSub}}</span></div><span style="font-size:14px;font-weight:700">المزامنة</span></a>
+<a href="Missed.dc.html" style="{{missStyle}}"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{missTitle}}</span><span style="font-size:13px">{{missSub}}</span></div><span style="font-size:14px;font-weight:700">تسجيل السبب</span></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { mem: {} };
+renderVals() {
+const LSX = { get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const mem0 = this.state.mem || {};
+const read = (k, d) => { const v = LSX.get(k); if (v !== null && v !== undefined) return v; return mem0[k] !== undefined ? mem0[k] : d; };
+const off = read('awsat_offline', '0') === '1';
+let sess = null; try { sess = JSON.parse(read('awsat_session', 'null')); } catch (e) { sess = null; }
+const who = ((sess && sess.name) || 'محمد علي').split(' ')[0];
+const meN = (sess && sess.name) || 'محمد علي';
+let tgAll = {}; try { tgAll = JSON.parse(read('awsat_targets', '{}')); } catch (e) { tgAll = {}; }
+let vlogs = []; try { vlogs = JSON.parse(read('awsat_visitloc', '[]')); } catch (e) { vlogs = []; }
+const nd = new Date(); const nowM = nd.getFullYear() + '/' + String(nd.getMonth() + 1).padStart(2, '0');
+const doneV = vlogs.filter((l) => l.kind === 'start' && l.status !== 'blocked' && (l.rp || 'محمد علي') === meN && String(l.at || '').slice(0, 7) === nowM).length;
+const tg = tgAll[meN] || null; const tgPct = (tg && tg.v) ? Math.min(100, Math.round(doneV / tg.v * 100)) : 0;
+let queue = []; try { queue = JSON.parse(read('awsat_queue', '[]')); } catch (e) { queue = []; }
+const pending = queue.filter((q) => q.status === 'pending');
+const ageH = (at) => { const m = /(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/.exec(at || ''); if (!m) return 0; return (Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 3600000; };
+let syncH = 24; try { syncH = parseInt(JSON.parse(read('awsat_cfg', '{}')).syncHours, 10) || 24; } catch (e) { syncH = 24; }
+const oldQ = pending.filter((q) => ageH(q.at) > syncH);
+const oldMsg = 'عندك ' + oldQ.length + ' زيارات ما انرفعت من أكثر من ' + (syncH === 24 ? 'يوم' : syncH + ' ساعة') + '. اتصل بالإنترنت لرفعها.';
+const z2m = (n) => String(n).padStart(2, '0');
+const isoM = (x) => x.getFullYear() + '-' + z2m(x.getMonth() + 1) + '-' + z2m(x.getDate());
+const agoM = (n) => isoM(new Date(Date.now() - n * 86400000));
+const CLM = ['300031', '306257', '131940', '102751', '200220', '200128', '203237'];
+const SCM = { '300031': ['السبت'], '306257': ['الأحد'], '131940': ['السبت', 'الثلاثاء'], '102751': ['الاثنين'], '200220': ['الأربعاء'], '200128': ['الخميس'], '203237': ['الثلاثاء'] };
+const WDM = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const visM = {}; for (let i = 0; i < 40; i++) { visM[CLM[i % 7] + '|' + agoM((i * 3) % 85)] = true; }
+let savedM = {}; try { savedM = JSON.parse(read('awsat_missed', '{}')); } catch (e) { savedM = {}; }
+let missN = 0, noReasonN = 0; for (let n = 14; n >= 1; n--) { const dt = new Date(Date.now() - n * 86400000); const dk = isoM(dt); CLM.forEach((c) => { if (SCM[c].includes(WDM[dt.getDay()]) && !visM[c + '|' + dk]) { missN++; if (!savedM[c + '|' + dk]) noReasonN++; } }); }
+return { hasTg: !!tg, tgTxt: (tg && tg.v) ? doneV + ' من ' + tg.v + ' زيارة (' + tgPct + '%)' : doneV + ' زيارة هذا الشهر', tgBar: 'height:10px;border-radius:5px;width:' + tgPct + '%;background:' + ((tg && tgPct >= tg.c) ? '#2e9d4a' : '#d9b56a'), tgSub: tg ? 'أهدافك: التزام ' + tg.c + '% - تنفيذ العقود ' + tg.x + '% - التوفر ' + tg.a + '%' : '', who: who, logout: () => { LSX.set('awsat_session', 'null'); LSX.set('awsat_curvisit', 'null'); }, missStyle: 'display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:14px;padding:12px 16px;text-decoration:none;' + (noReasonN ? 'background:#fbeae6;color:#9a3b2e;border:2px solid #9a3b2e' : 'background:#fff;color:#14532d;border:1px solid #d5e6d8'), missTitle: 'الزيارات الفائتة', missSub: missN === 0 ? 'ما عندك زيارات فائتة' : (noReasonN ? noReasonN + ((noReasonN >= 11 || noReasonN === 1) ? ' زيارة' : ' زيارات') + ' بانتظار السبب من أصل ' + missN : 'كل الزيارات الفائتة (' + missN + ') لها سبب'), syncStyle: 'display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:14px;padding:12px 16px;text-decoration:none;' + ((off || oldQ.length) ? 'background:#fbeae6;color:#9a3b2e;border:2px solid #9a3b2e' : (pending.length ? 'background:#fde7b8;color:#7a4b00;border:2px solid #d9b56a' : 'background:#bfe8c9;color:#14532d;border:2px solid #2e9d4a')), syncTitle: oldQ.length ? 'تنبيه: زيارات لم تُرفع' : (off ? 'بدون إنترنت' : 'متصل بالإنترنت'), syncSub: oldQ.length ? oldMsg : pending.length ? pending.length + ' عناصر بانتظار الرفع' : (off ? 'تعمل على بيانات الجهاز' : 'كل شي مرفوع') };
+}
+}
+</script>
+</body>
+</html>

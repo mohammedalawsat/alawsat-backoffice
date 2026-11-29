@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الزيارات الفائتة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 20px 24px;display:flex;flex-direction:column;gap:10px"><img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار الأوسط" style="position:absolute;top:46px;left:20px;width:44px;height:44px;object-fit:contain;background:#ffffff;border-radius:10px;border:1px solid #d5e6d8;z-index:2">
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<a href="Dashboard.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع</a>
+<h1 style="margin:0;font-size:24px;font-weight:700">الزيارات الفائتة</h1>
+<p style="margin:0;font-size:14px;color:#4a5560">زيارات مجدولة لك بآخر 14 يوماً ولم تُسجَّل. اختر السبب لكل زيارة ليصل للمدير.</p>
+<div style="{{sumStyle}}"><span style="font-size:15px;font-weight:700">{{sumTxt}}</span></div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow-y:auto">
+<sc-if value="{{noMissed}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;color:#4a5560;background:#fff;border:1px dashed #8fd19e;border-radius:12px;padding:16px">ما عندك زيارات فائتة. التزامك ممتاز.</p></sc-if>
+<sc-for list="{{rows}}" as="m" hint-placeholder-count="4"><button onClick="{{m.pick}}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:10px 14px;font-family:inherit;color:#14532d;text-align:right"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:700">{{m.name}}</span><span style="font-size:12px;color:#4a5560">{{m.code}} - {{m.day}} {{m.date}}</span></div><span style="{{m.chip}}">{{m.st}}</span></button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{back}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع للقائمة</button>
+<h1 style="margin:0;font-size:22px;font-weight:700">{{cur.name}}</h1>
+<p style="margin:0;font-size:14px;color:#4a5560">{{cur.code}} - زيارة مجدولة يوم {{cur.day}} {{cur.date}} لم تُسجَّل</p>
+<span style="font-size:16px;font-weight:600">سبب عدم تنفيذ الزيارة</span>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow-y:auto">
+<sc-for list="{{reasons}}" as="r" hint-placeholder-count="5"><button onClick="{{r.pick}}" style="{{r.style}}">{{r.l}}</button></sc-for>
+<sc-if value="{{needNote}}" hint-placeholder-val="{{ false }}"><input type="text" value="{{note}}" onInput="{{onNote}}" placeholder="اكتب السبب" aria-label="سبب آخر" style="height:48px;border:1px solid #bcd6c2;border-radius:10px;padding:0 12px;font-family:inherit;font-size:16px;background:#fff;color:#14532d"></sc-if>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;font-weight:600;color:#7a4b00;background:#fde7b8;border-radius:10px;padding:8px 12px">{{err}}</p></sc-if>
+<sc-if value="{{hasSaved}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#4a5560">آخر تسجيل: {{savedAt}}. تقدر تعدّل السبب.</p></sc-if>
+</div>
+<button onClick="{{save}}" style="height:52px;border:0;border-radius:12px;background:#14532d;color:#f4f9f4;font-family:inherit;font-size:18px;font-weight:700">حفظ السبب</button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { mem: {}, tick: 0, cur: null, reason: '', note: '', err: '' };
+renderVals() {
+const LSX = { get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const mem0 = this.state.mem || {};
+const read = (k, d) => { const v = LSX.get(k); if (v !== null && v !== undefined) return v; return mem0[k] !== undefined ? mem0[k] : d; };
+const writeMany = (o, extra) => { const m = Object.assign({}, this.state.mem || {}); Object.keys(o).forEach((k) => { if (!LSX.set(k, o[k])) m[k] = o[k]; }); this.setState(Object.assign({ mem: m, tick: Date.now() }, extra || {})); };
+const z2 = (n) => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
+const CLS = [['300031', 'Majidi Mall HM'], ['306257', 'Hawre Market Royal Mall'], ['131940', 'Royal city complex'], ['102751', 'Babylon market'], ['200220', 'اسواق الزائر'], ['200128', 'علوة السلام'], ['203237', 'الامل سنتر']];
+const SCHD = { '300031': ['السبت'], '306257': ['الأحد'], '131940': ['السبت', 'الثلاثاء'], '102751': ['الاثنين'], '200220': ['الأربعاء'], '200128': ['الخميس'], '203237': ['الثلاثاء'] };
+const WDN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const isoOf = (d) => d.getFullYear() + '-' + z2(d.getMonth() + 1) + '-' + z2(d.getDate());
+const isoAgo = (n) => isoOf(new Date(Date.now() - n * 86400000));
+const visited = {}; for (let i = 0; i < 40; i++) { visited[CLS[i % 7][0] + '|' + isoAgo((i * 3) % 85)] = true; }
+const nameOf = {}; CLS.forEach((c) => { nameOf[c[0]] = c[1]; });
+const missed = []; for (let n = 14; n >= 1; n--) { const d = new Date(Date.now() - n * 86400000); const dk = isoOf(d); const dn = WDN[d.getDay()]; CLS.forEach((c) => { if (SCHD[c[0]].includes(dn) && !visited[c[0] + '|' + dk]) missed.push({ key: c[0] + '|' + dk, code: c[0], name: c[1], day: dn, date: dk }); }); }
+missed.reverse();
+let saved = {}; try { saved = JSON.parse(read('awsat_missed', '{}')); } catch (e) { saved = {}; }
+const pendingN = missed.filter((m) => !saved[m.key]).length;
+const REASONS = ['المحل مغلق', 'المسؤول غير موجود', 'العميل رفض الزيارة', 'عطلة أو مناسبة رسمية', 'ظرف طارئ لدي (عطل أو مرض)', 'أخرى'];
+const st = this.state;
+const chipOk = 'font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;white-space:nowrap;color:#14532d;background:#bfe8c9';
+const chipWait = 'font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;white-space:nowrap;color:#9a3b2e;background:#fbeae6;border:1px solid #9a3b2e';
+const rows = missed.map((m) => { const sv = saved[m.key]; return { name: m.name, code: m.code, day: m.day, date: m.date, st: sv ? sv.reason : 'بانتظار السبب', chip: sv ? chipOk : chipWait, pick: () => this.setState({ cur: m.key, reason: sv ? sv.reason : '', note: sv ? (sv.note || '') : '', err: '' }) }; });
+const cm = missed.find((m) => m.key === st.cur) || null;
+const sv0 = cm ? saved[cm.key] : null;
+const on = 'min-height:48px;border:0;border-radius:12px;background:#14532d;color:#fff;font-family:inherit;font-size:16px;font-weight:700;text-align:right;padding:0 16px';
+const off = 'min-height:48px;border:1px solid #bcd6c2;border-radius:12px;background:#fff;color:#14532d;font-family:inherit;font-size:16px;font-weight:600;text-align:right;padding:0 16px';
+return { isList: !cm, isDetail: !!cm, rows: rows, noMissed: missed.length === 0,
+sumTxt: pendingN ? pendingN + ' زيارات بانتظار السبب' : 'كل الزيارات الفائتة لها سبب مسجّل', sumStyle: 'border-radius:12px;padding:10px 14px;' + (pendingN ? 'background:#fbeae6;color:#9a3b2e;border:2px solid #9a3b2e' : 'background:#bfe8c9;color:#14532d;border:2px solid #2e9d4a'),
+cur: cm ? { name: cm.name, code: cm.code, day: cm.day, date: cm.date } : { name: '', code: '', day: '', date: '' }, back: () => this.setState({ cur: null }),
+reasons: REASONS.map((l) => ({ l: l, style: st.reason === l ? on : off, pick: () => this.setState({ reason: l, err: '' }) })),
+needNote: st.reason === 'أخرى', note: st.note, onNote: (e) => this.setState({ note: e.target.value, err: '' }), hasErr: !!st.err, err: st.err,
+hasSaved: !!sv0, savedAt: sv0 ? sv0.at : '',
+save: () => { if (!st.reason) { this.setState({ err: 'اختر سبب عدم تنفيذ الزيارة' }); return; } if (st.reason === 'أخرى' && !st.note.trim()) { this.setState({ err: 'اكتب السبب' }); return; } const nm = Object.assign({}, saved); nm[cm.key] = { reason: st.reason, note: st.reason === 'أخرى' ? st.note.trim() : '', at: stamp() }; writeMany({ awsat_missed: JSON.stringify(nm) }, { cur: null, reason: '', note: '', err: '' }); } };
+}
+}
+</script>
+</body>
+</html>

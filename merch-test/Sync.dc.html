@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المزامنة والعمل بدون إنترنت</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:48px 20px 24px;display:flex;flex-direction:column;gap:10px"><img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار الأوسط" style="position:absolute;top:46px;left:20px;width:44px;height:44px;object-fit:contain;background:#ffffff;border-radius:10px;border:1px solid #d5e6d8;z-index:2">
+<a href="Dashboard.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:2px solid #14532d;border-radius:22px;background:#ffffff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>رجوع</a>
+<h1 style="margin:0;font-size:22px;font-weight:700">المزامنة والعمل بدون إنترنت</h1>
+<div style="{{stStyle}}"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:700">{{stTitle}}</span><span style="font-size:13px">{{stSub}}</span></div><button onClick="{{toggle}}" style="height:38px;padding:0 12px;border:2px solid currentColor;border-radius:19px;background:transparent;color:inherit;font-family:inherit;font-size:12px;font-weight:700;white-space:nowrap">{{toggleTxt}}</button></div>
+<sc-if value="{{hasOld}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:700;color:#9a3b2e;background:#fbeae6;border:2px solid #9a3b2e;border-radius:10px;padding:10px 14px">{{oldMsg}}</p></sc-if>
+<sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;font-weight:700;color:#14532d;background:#bfe8c9;border-radius:10px;padding:8px 12px">{{msg}}</p></sc-if>
+<div style="background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:15px;font-weight:700">بيانات الجهاز (تعمل بدون إنترنت)</span>
+<div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#4a5560">عملاء الروت وجداول الزيارة</span><span style="font-size:13px;font-weight:700">7 عملاء</span></div>
+<div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#4a5560">العقود والبلانوغرام والمساحات</span><span style="font-size:13px;font-weight:700">محفوظة</span></div>
+<div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#4a5560">قائمة المواد والكتالوج</span><span style="font-size:13px;font-weight:700">497 مادة</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:#4a5560">آخر تحديث للبيانات</span><span style="font-size:13px;font-weight:700;direction:ltr">{{dataAt}}</span></div>
+<sc-if value="{{online}}" hint-placeholder-val="{{ true }}"><button onClick="{{refresh}}" style="height:38px;border:2px solid #14532d;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:14px;font-weight:700">تحديث البيانات الآن</button></sc-if>
+<sc-if value="{{offline}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#7a4b00;font-weight:600">تحديث البيانات يحتاج إنترنت. تعمل الآن على آخر نسخة محفوظة.</span></sc-if>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:700">بانتظار الرفع ({{pendingCount}})</span><span style="font-size:12px;color:#4a5560">آخر رفع: <span style="direction:ltr;unicode-bidi:embed">{{lastSync}}</span></span></div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow-y:auto">
+<sc-if value="{{noQueue}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#4a5560;background:#fff;border:1px dashed #8fd19e;border-radius:12px;padding:14px">لا يوجد شي بانتظار الرفع. الزيارات المنتهية بدون إنترنت تظهر هنا.</p></sc-if>
+<sc-for list="{{rows}}" as="q" hint-placeholder-count="3"><div style="background:#fff;border:1px solid #d5e6d8;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700">{{q.t}}</span><span style="font-size:12px;color:#4a5560">{{q.sub}}</span></div><span style="{{q.chip}}">{{q.st}}</span></div></sc-for>
+</div>
+<div style="display:flex;gap:8px"><button onClick="{{addDemo}}" style="flex:1;height:48px;border:2px solid #14532d;border-radius:12px;background:#fff;color:#14532d;font-family:inherit;font-size:12px;font-weight:700">زيارة تجريبية</button><button onClick="{{addOld}}" style="flex:1;height:48px;border:2px solid #9a3b2e;border-radius:12px;background:#fff;color:#9a3b2e;font-family:inherit;font-size:12px;font-weight:700">زيارة قديمة (يومين)</button><sc-if value="{{canSync}}" hint-placeholder-val="{{ false }}"><button onClick="{{syncNow}}" style="flex:1;height:48px;border:0;border-radius:12px;background:#14532d;color:#f4f9f4;font-family:inherit;font-size:15px;font-weight:700">رفع الآن</button></sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { mem: {}, tick: 0, msg: '' };
+renderVals() {
+const LSX = { get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const mem0 = this.state.mem || {};
+const read = (k, d) => { const v = LSX.get(k); if (v !== null && v !== undefined) return v; return mem0[k] !== undefined ? mem0[k] : d; };
+const writeMany = (o, extra) => { const m = Object.assign({}, this.state.mem || {}); let ok = true; Object.keys(o).forEach((k) => { if (!LSX.set(k, o[k])) { ok = false; m[k] = o[k]; } }); this.setState(Object.assign({ mem: m, tick: Date.now() }, extra || {})); };
+const z2 = (n) => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
+const off = read('awsat_offline', '0') === '1';
+let queue = []; try { queue = JSON.parse(read('awsat_queue', '[]')); } catch (e) { queue = []; }
+const pending = queue.filter((q) => q.status === 'pending');
+const ageH = (at) => { const m = /(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/.exec(at || ''); if (!m) return 0; return (Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 3600000; };
+let syncH = 24; try { syncH = parseInt(JSON.parse(read('awsat_cfg', '{}')).syncHours, 10) || 24; } catch (e) { syncH = 24; }
+const oldQ = pending.filter((q) => ageH(q.at) > syncH);
+const oldMsg = 'عندك ' + oldQ.length + ' زيارات ما انرفعت من أكثر من ' + (syncH === 24 ? 'يوم' : syncH + ' ساعة') + '. اتصل بالإنترنت لرفعها.';
+const dataAt = read('awsat_data_at', '') || stamp();
+const lastSync = read('awsat_lastsync', '') || '—';
+const sync = (nq0) => { const nq = nq0.map((q) => q.status === 'pending' ? Object.assign({}, q, { status: 'done', syncedAt: stamp() }) : q); return nq; };
+const typeAr = { visit: 'زيارة', photos: 'صور', inventory: 'جرد' };
+const rows = queue.slice().reverse().slice(0, 30).map((q) => ({ t: q.label, sub: (typeAr[q.type] || q.type) + ' - التُقطت ' + q.at + (q.syncedAt ? ' - رُفعت ' + q.syncedAt : ''), st: q.status === 'pending' ? 'بانتظار الرفع' : 'تم الرفع', chip: 'font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;white-space:nowrap;' + (q.status === 'pending' ? 'color:#7a4b00;background:#fde7b8' : 'color:#14532d;background:#bfe8c9') }));
+return { hasOld: oldQ.length > 0, oldMsg: oldMsg,
+addOld: () => { const d = new Date(Date.now() - 2 * 86400000); const at = d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); const nq = queue.concat([{ id: Date.now(), type: 'visit', label: 'Majidi Mall HM - 300031', at: at, status: 'pending', syncedAt: '' }]); writeMany({ awsat_queue: JSON.stringify(nq) }, { msg: 'أُضيفت زيارة قديمة (منذ يومين) بانتظار الرفع' }); },
+stStyle: 'display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;padding:12px 14px;' + (off ? 'background:#fbeae6;color:#9a3b2e;border:2px solid #9a3b2e' : 'background:#bfe8c9;color:#14532d;border:2px solid #2e9d4a'),
+stTitle: off ? 'بدون إنترنت' : 'متصل بالإنترنت', stSub: off ? 'تعمل على بيانات الجهاز، وكل شي يُحفظ ويُرفع لاحقاً' : (pending.length ? pending.length + ' عناصر بانتظار الرفع' : 'كل شي مرفوع'),
+toggleTxt: off ? 'تجربة: وصل الإنترنت' : 'تجربة: قطع الإنترنت',
+toggle: () => { if (off) { if (pending.length) { writeMany({ awsat_offline: '0', awsat_queue: JSON.stringify(sync(queue)), awsat_lastsync: stamp() }, { msg: 'عاد الاتصال: رُفع ' + pending.length + ' عنصر تلقائياً' }); } else writeMany({ awsat_offline: '0' }, { msg: 'عاد الاتصال' }); } else writeMany({ awsat_offline: '1' }, { msg: '' }); },
+online: !off, offline: off, dataAt: dataAt, lastSync: lastSync, msg: this.state.msg, hasMsg: !!this.state.msg,
+refresh: () => writeMany({ awsat_data_at: stamp() }, { msg: 'تم تحديث بيانات الجهاز' }),
+pendingCount: pending.length, noQueue: queue.length === 0, rows: rows, canSync: !off && pending.length > 0,
+syncNow: () => writeMany({ awsat_queue: JSON.stringify(sync(queue)), awsat_lastsync: stamp() }, { msg: 'تم رفع ' + pending.length + ' عنصر' }),
+addDemo: () => { const nq = queue.concat([{ id: Date.now(), type: 'visit', label: 'Majidi Mall HM - 300031', at: stamp(), status: off ? 'pending' : 'done', syncedAt: off ? '' : stamp() }]); writeMany({ awsat_queue: JSON.stringify(nq) }, { msg: off ? 'حُفظت الزيارة على الجهاز بانتظار الرفع' : 'رُفعت الزيارة مباشرة لأن الإنترنت متوفر' }); } };
+}
+}
+</script>
+</body>
+</html>
