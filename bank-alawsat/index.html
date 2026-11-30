@@ -80,6 +80,8 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--soft)}
 .bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;min-width:90px}
 .bar>span{display:block;height:100%;background:var(--blue);border-radius:6px;transition:width .5s}
 .bar.done>span{background:var(--gold)}
+.left{display:inline-flex;align-items:baseline;gap:6px;background:var(--goldsoft);border:1px solid var(--gold);border-radius:10px;padding:2px 10px;margin-bottom:6px}
+.left small{font-size:12px;color:var(--mute)}.left b{font-family:Cairo;font-size:18px;color:var(--ink)}
 .sub{font-size:13px;color:var(--mute)}
 .brands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
 .bcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
@@ -165,7 +167,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
       <div class="card">
         <h2 id="ltitle">حسابات التجار</h2>
         <div class="sub" style="margin-bottom:8px">مرتبين حسب الأقرب للهدية الجاية. اضغط على التاجر لتشوف التفاصيل وتطلع كشف الاستحقاق.</div>
-        <table class="stack"><thead><tr><th>الكود</th><th>التاجر</th><th>المحافظة / القناة</th><th>البراندات</th><th>أقرب هدية</th><th>التقدم</th><th>الهدايا المستحقة</th></tr></thead><tbody id="mt"></tbody></table>
+        <table class="stack"><thead><tr><th>الكود</th><th>التاجر</th><th>المحافظة / القناة</th><th>البراندات</th><th>أقرب هدية</th><th>الباقي للتارگت</th><th>الهدايا المستحقة</th></tr></thead><tbody id="mt"></tbody></table>
       </div>
       <div class="card">
         <h2>حسب البراند</h2>
@@ -401,8 +403,10 @@ function render(){
     return `<tr class="click" data-c="${esc(a.m.code)}"><td class="num">${esc(a.m.code)}</td><td><b>${esc(a.m.name)}</b></td>
     <td>${esc(a.m.gov)}<div class="sub">${esc(a.m.channel)}${a.m.agent?' · المندوب: '+esc(a.m.agent):''}</div></td>
     <td>${a.per.map(p=>`<span class="chip">${esc(p.brand)}</span>`).join('')}</td>
-    <td>${n?`${esc(n.next.gift)}<div class="sub">${esc(n.brand)} · باقي <span class="num">${fmt(n.next.left)}</span> ${n.next.basis==='مبلغ'?'$':'كارتون'}</div>`:'<span class="sub">لا توجد أهداف لهذي الفترة</span>'}</td>
-    <td><div class="bar ${n?'':'done'}"><span style="width:${p.toFixed(0)}%"></span></div><div class="sub num">${p.toFixed(0)}%</div></td>
+    <td>${n?`${esc(n.next.gift)}<div class="sub">${esc(n.brand)}</div>`:'<span class="sub">لا توجد أهداف لهذي الفترة</span>'}</td>
+    <td>${n?(()=>{const t=n.next,u=t.basis==='مبلغ';const q=v=>u?'$ '+fmt(v):fmt(v)+' كارتون';
+      return `<div class="left"><small>باقي</small><b class="num">${q(t.left)}</b></div><div class="bar"><span style="width:${p.toFixed(0)}%"></span></div>
+      <div class="sub num">${q(t.v)} من ${q(t.target)} · ${p.toFixed(0)}%</div>`})():`<div class="bar done"><span style="width:100%"></span></div><div class="sub">وصل كل الأهداف</div>`}</td>
     <td>${a.won.map(w=>`<span class="chip g">${esc(w.top.gift)}</span>`).join('')||'<span class="sub">—</span>'}</td></tr>`}).join('')
     :'<tr><td colspan="7" class="sub">ماكو تجار بهذي الفلاتر.</td></tr>';
   $('#bt').innerHTML=BRANDS.map(b=>{const ps=acc.flatMap(a=>a.per.filter(p=>p.brand===b));
