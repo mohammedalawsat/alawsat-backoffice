@@ -80,6 +80,8 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--soft)}
 .bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;min-width:90px}
 .bar>span{display:block;height:100%;background:var(--blue);border-radius:6px;transition:width .5s}
 .bar.done>span{background:var(--gold)}
+.sig{display:block;width:100%;height:180px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;margin:6px 0;cursor:crosshair}
+.thumb{display:block;max-height:120px;max-width:100%;border-radius:8px;margin-top:6px;object-fit:cover}
 .cbox{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);margin-bottom:6px}
 .cbox h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 14px}
@@ -455,7 +457,7 @@ function detail(code){
    ${p.dl.length?`<div class="sub" style="margin-top:4px">الرصيد بعد التسليم: <b class="num">${fmt(p.balC)} كارتون · $ ${fmt(p.balA)}</b></div>${p.dl.map(g=>`<div class="sub"><span class="ok">✓ استلم ${esc(g.gift)}</span> بتاريخ <span class="num">${esc(g.date)}</span></div>`).join('')}`:''}
    ${p.next?`<div class="bar" style="margin:8px 0"><span style="width:${Math.min(100,p.pct*100).toFixed(0)}%"></span></div>`:''}
    ${p.tiers.map(t=>`<div class="trow"><span>${esc(t.gift)} <span class="sub num">(${fmt(t.target)} ${t.basis==='مبلغ'?'$':'كارتون'})</span></span>${t.done?'<span class="ok">وصل ✓</span>':`<span class="num">باقي ${fmt(t.left)}</span>`}</div>`).join('')||'<div class="sub">لا توجد أهداف لهذا البراند بهذي الفترة</div>'}
-   ${p.top&&can('gift')?`<button class="gold" style="margin-top:10px;width:100%" data-gv="${esc(m.code)}" data-gb="${esc(p.brand)}">تسليم الهدية</button>`:''}
+   ${p.top&&can('gift')&&(AS||!HOSTED)?`<button class="gold" style="margin-top:10px;width:100%" data-gv="${esc(m.code)}" data-gb="${esc(p.brand)}">تسليم الهدية</button>`:''}
   </div>`).join('')}</div>
   ${giftsHTML(m)}
   <h3 style="margin:18px 0 6px">الفواتير بالفترة</h3>
@@ -467,7 +469,7 @@ function detail(code){
 const PKL=pk=>{const [y,pp]=pk.split('-');return pp==='Y'?`سنة ${y}`:pp[0]==='Q'?`الربع ${pp.slice(1)} / ${y}`:`شهر ${pp.slice(1)} / ${y}`};
 function giftsHTML(m){const g=S.gifts.filter(x=>x.code===m.code).sort((a,b)=>b.date.localeCompare(a.date));
   return `<h3 style="margin:18px 0 6px">سجل الهدايا المستلمة</h3>${g.length?`<div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>الهدية</th><th>البراند</th><th>الفترة</th><th>المستلم</th><th>سجّلها</th><th></th></tr></thead><tbody>
-  ${g.map(x=>`<tr><td class="num">${esc(x.date)}</td><td><b>${esc(x.gift)}</b>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</td><td>${esc(x.brand)}</td><td>${esc(PKL(x.pk))}</td><td>${esc(x.receiver||'—')}</td><td>${esc(x.by||'')}</td>
+  ${g.map(x=>`<tr><td class="num">${esc(x.date)}</td><td><b>${esc(x.gift)}</b>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</td><td>${esc(x.brand)}</td><td>${esc(PKL(x.pk))}</td><td>${esc(x.receiver||'—')}${x.sig?'<div class="sub">✓ موقّع إلكترونياً'+(x.p1&&x.p2?' · ✓ صور':'')+'</div>':''}</td><td>${esc(x.by||'')}</td>
   <td><div class="row"><button data-grc="${esc(x.id)}">إيصال</button>${x.proof?`<button data-gpf="${esc(x.id)}">الإثبات</button>`:''}${can('gift')?`<button data-gdel="${esc(x.id)}">إلغاء</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<div class="sub">ما مستلم أي هدية لحد هسه.</div>'}<div class="err" id="gerr"></div>`}
 function giftForm(code,brand){
   const m=S.merchants.find(x=>x.code===code);const p=account(m).per.find(x=>x.brand===brand);if(!p||!p.top)return;
@@ -483,28 +485,52 @@ function giftForm(code,brand){
    <label class="ck"><input type="radio" name="g_m" value="deduct"> تنخصم قيمة الهدية بس، والباقي يتدوّر للهدية الجاية</label>
   </fieldset>
   <label>ملاحظات<input id="g_n" placeholder="مثلاً: سُلّمت بحضور المندوب"></label>
-  ${AS||!HOSTED?`<label style="margin-top:10px">صورة أو وصل الاستلام (اختياري)<input type="file" id="g_f" accept="image/*,application/pdf" style="padding-top:8px"></label>`:''}
+  <div class="grid2" style="margin-top:12px">
+   <label>صورة المستلم مع الهدية *<input type="file" id="g_p1" accept="image/*" required style="padding-top:8px"><img class="thumb hide" id="g_v1" alt=""></label>
+   <label>صورة وصل الاستلام الموقّع *<input type="file" id="g_p2" accept="image/*" required style="padding-top:8px"><img class="thumb hide" id="g_v2" alt=""></label>
+  </div>
+  <div style="margin-top:12px"><div class="sub">توقيع المستلم الإلكتروني * — يوقّع بإصبعه داخل المربع</div>
+   <canvas id="g_sig" class="sig"></canvas><div class="row"><button type="button" id="g_sc">مسح التوقيع</button></div></div>
   <div class="row" style="margin-top:14px"><button class="pri" type="submit">تأكيد التسليم</button><button type="button" data-back="${esc(code)}">إلغاء</button></div><div class="err" id="gferr"></div></form>`);
-  $('#gf').addEventListener('submit',async e=>{e.preventDefault();const t=won[+$('#g_t').value];const mode=document.querySelector('input[name=g_m]:checked').value;
+  const pad=sigPad($('#g_sig'));$('#g_sc').addEventListener('click',()=>pad.clear());
+  ['1','2'].forEach(k=>$('#g_p'+k).addEventListener('change',e=>{const f=e.target.files[0],v=$('#g_v'+k);if(f){v.src=URL.createObjectURL(f);v.classList.remove('hide')}else v.classList.add('hide')}));
+  $('#gf').addEventListener('submit',async e=>{e.preventDefault();const t=won[+$('#g_t').value];
+    const f1=$('#g_p1').files[0],f2=$('#g_p2').files[0];
+    if(!f1||!f2)return $('#gferr').textContent='لازم ترفع صورة المستلم وصورة وصل الاستلام.';
+    if(pad.empty())return $('#gferr').textContent='لازم المستلم يوقّع بمربع التوقيع.';const mode=document.querySelector('input[name=g_m]:checked').value;
     let usedC=p.balC,usedA=p.balA;
     if(mode==='deduct'){if(t.basis==='مبلغ'){usedA=t.target;usedC=p.balA?p.balC*t.target/p.balA:0}else{usedC=t.target;usedA=p.balC?p.balA*t.target/p.balC:0}}
     const rec={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code,brand,pk:pkey(),gift:t.gift,target:t.target,basis:t.basis,
       date:$('#g_d').value,receiver:$('#g_r').value.trim(),note:$('#g_n').value.trim(),mode,usedC:Math.round(usedC*100)/100,usedA:Math.round(usedA*100)/100,
-      balC:p.balC,balA:p.balA,by:CUR?CUR.name:'',at:new Date().toISOString(),proof:null};
+      balC:p.balC,balA:p.balA,by:CUR?CUR.name:'',at:new Date().toISOString(),proof:null,sig:pad.data()};
     $('#gferr').textContent='جاري الحفظ…';
-    try{const f=$('#g_f')&&$('#g_f').files[0];if(f)rec.proof=await saveProof(rec.id,f);
+    try{rec.p1=await saveImg(rec.id+'_1',f1,'صورة-المستلم');rec.p2=await saveImg(rec.id+'_2',f2,'وصل-الاستلام');
       S.gifts.push(rec);LS.set('gifts',S.gifts);if(DB)await DB.doc('gifts/'+rec.id).set(rec);render();receipt(rec.id)}
     catch(x){S.gifts=S.gifts.filter(g=>g.id!==rec.id);$('#gferr').textContent=x.msg||'ما انحفظ: ما عندك صلاحية أو صار خطأ بالاتصال.'}});
 }
+function sigPad(cv){const r=window.devicePixelRatio||1;let drawn=false,down=false,last=null;
+  const size=()=>{const w=cv.clientWidth||600;cv.width=w*r;cv.height=180*r;const c=cv.getContext('2d');c.scale(r,r);c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#0b2a6b';drawn=false};
+  size();const cx=()=>cv.getContext('2d');const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  cv.addEventListener('pointerdown',e=>{down=true;last=pt(e);cv.setPointerCapture(e.pointerId);e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e),c=cx();c.beginPath();c.moveTo(...last);c.lineTo(...p);c.stroke();last=p;drawn=true;e.preventDefault()});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{down=false}));
+  return {empty:()=>!drawn,clear:size,data:()=>{const o=document.createElement('canvas');o.width=600;o.height=180;const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,600,180);c.drawImage(cv,0,0,600,180);return o.toDataURL('image/jpeg',0.85)}}}
+async function shrink(f,max=1280){const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();
+  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.82))}catch(e){throw {msg:'ما گدرنا نقرا الصورة، جرّب صورة ثانية.'}}finally{URL.revokeObjectURL(url)}}
+async function saveImg(key,f,label){const b=await shrink(f);const meta={name:label+'.jpg',size:b.size};
+  if(AS){const r=await AS.upload(b,{type:'image/jpeg'});meta.id=r.id}else if(!HOSTED){await IDB.put('g_'+key,b);meta.local=1;meta.key='g_'+key}else throw {msg:'رفع الصور يحتاج صلاحية Editor على التطبيق.'};return meta}
+async function imgData(meta){if(!meta)return '';try{let b;if(meta.id){const r=await fetch('/_blob/'+meta.id);if(!r.ok)return '';b=await r.blob()}else b=await IDB.get(meta.key);if(!b)return '';
+  return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result));fr.onerror=()=>ok('');fr.readAsDataURL(b)})}catch(e){return ''}}
 async function saveProof(id,f){if(f.size>20*1024*1024)throw {msg:'الملف أكبر من 20 ميگا.'};const meta={name:f.name,size:f.size,type:f.type||'application/octet-stream'};
   if(AS){const r=await AS.upload(f,f.type?{}:{type:'application/pdf'});meta.id=r.id}else{await IDB.put('g_'+id,f);meta.local=1}return meta}
 async function delGift(id){const g=S.gifts.find(x=>x.id===id);if(!g)return;S.gifts=S.gifts.filter(x=>x.id!==id);LS.set('gifts',S.gifts);
-  try{if(DB)await DB.doc('gifts/'+id).delete();if(g.proof&&g.proof.id&&AS)AS.delete(g.proof.id).catch(()=>{});render();detail(g.code)}
+  try{if(DB)await DB.doc('gifts/'+id).delete();[g.proof,g.p1,g.p2].forEach(x=>{if(x&&x.id&&AS)AS.delete(x.id).catch(()=>{})});render();detail(g.code)}
   catch(e){S.gifts.push(g);$('#gerr').textContent='ما انلغى: ما عندك صلاحية أو صار خطأ بالاتصال.'}}
 async function dlProof(id){const g=S.gifts.find(x=>x.id===id);if(!g||!g.proof)return;
   try{let blob;if(g.proof.id){const r=await fetch('/_blob/'+g.proof.id);if(!r.ok)throw 0;blob=await r.blob()}else blob=await IDB.get('g_'+id);if(!blob)throw 0;
     await dlSave({filename:g.proof.name||`اثبات-${id}`,data:blob})}catch(e){$('#gerr')&&($('#gerr').textContent=e&&e.code==='declined'?'':'ما گدرنا نجيب الملف من هذا الجهاز.')}}
-function receiptHTML(g){const m=S.merchants.find(x=>x.code===g.code)||{name:g.code,code:g.code,region:'',gov:'',channel:''};const td='style="border:1px solid #ccc;padding:8px"',th='style="border:1px solid #ccc;padding:8px;background:#e8f5ec;width:35%"';
+function receiptHTML(g,im={}){const ok=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(u);const m=S.merchants.find(x=>x.code===g.code)||{name:g.code,code:g.code,region:'',gov:'',channel:''};const td='style="border:1px solid #ccc;padding:8px"',th='style="border:1px solid #ccc;padding:8px;background:#e8f5ec;width:35%"';
   return `<div style="font-family:Tahoma,sans-serif;direction:rtl;color:#111;line-height:1.7">
   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d8a3e;padding-bottom:10px;gap:10px"><img src="${LOGO}" alt="Al Awsat" style="height:52px;width:auto">
   <div style="font-size:13px;text-align:end">رقم الإيصال: <b>${esc(g.id.toUpperCase())}</b><br>تاريخ التسليم: ${esc(g.date)}</div></div>
@@ -515,10 +541,13 @@ function receiptHTML(g){const m=S.merchants.find(x=>x.code===g.code)||{name:g.co
   <tr><td ${th}>عن فترة</td><td ${td}>${esc(PKL(g.pk))}</td></tr><tr><td ${th}>التارگت المحقق</td><td ${td}>${fmt(g.basis==='مبلغ'?g.balA:g.balC)} ${g.basis==='مبلغ'?'$':'كارتون'} (الهدف ${fmt(g.target)})</td></tr>
   <tr><td ${th}>المستلم</td><td ${td}>${esc(g.receiver||'')}</td></tr>${g.note?`<tr><td ${th}>ملاحظات</td><td ${td}>${esc(g.note)}</td></tr>`:''}
   <tr><td ${th}>سجّلها</td><td ${td}>${esc(g.by||'')}</td></tr></table>
+  ${ok(im.p1)||ok(im.p2)?`<div style="display:flex;gap:12px;margin-top:14px">${[['p1','صورة المستلم مع الهدية'],['p2','صورة وصل الاستلام']].map(([k,l])=>`<div style="flex:1;border:1px solid #ccc;border-radius:6px;padding:6px;text-align:center"><div style="font-size:12px;color:#555;margin-bottom:4px">${l}</div>${ok(im[k])?`<img src="${im[k]}" alt="" style="max-width:100%;max-height:230px;object-fit:contain">`:'<div style="color:#999;font-size:12px;padding:30px 0">غير متوفرة</div>'}</div>`).join('')}</div>`:''}
   <p style="font-size:14px;margin-top:14px">أقرّ أنا الموقّع أدناه باستلام الهدية المذكورة أعلاه بحالة جيدة من شركة الأوسط للتوزيع.</p>
-  <div style="display:flex;justify-content:space-between;margin-top:40px;font-size:14px;gap:20px"><div>توقيع مندوب الشركة<br><br>..................</div><div>توقيع المستلم<br><br>..................</div></div></div>`}
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px;font-size:14px;gap:20px"><div>مندوب الشركة: ${esc(g.by||'')}<br><br>..................</div>
+  <div style="text-align:center">توقيع المستلم: ${esc(g.receiver||'')}<br>${ok(g.sig)?`<img src="${g.sig}" alt="توقيع" style="height:80px;width:auto;border-bottom:1px solid #999">`:'<br>..................'}${ok(g.sig)?'<div style="font-size:11px;color:#555">توقيع إلكتروني</div>':''}</div></div></div>`}
 let CURDOC=null;
-function receipt(id){const g=S.gifts.find(x=>x.id===id);if(!g)return;CURDOC={html:receiptHTML(g),name:`ايصال-استلام-${g.code}-${g.date}`};
+async function receipt(id){const g=S.gifts.find(x=>x.id===id);if(!g)return;openSheet('<div class="sub">جاري تحميل الإيصال والصور…</div>');
+  const [p1,p2]=await Promise.all([imgData(g.p1),imgData(g.p2)]);CURDOC={html:receiptHTML(g,{p1,p2}),name:`ايصال-استلام-${g.code}-${g.date}`};
   openSheet(`<div class="top"><h2>إيصال استلام</h2><div class="row">${!HOSTED?'<button class="pri" data-dpr>طباعة</button>':''}${canDL()?`<button class="${HOSTED?'pri':''}" data-dpdf>تصدير PDF</button>`:''}<button data-back="${esc(g.code)}">رجوع</button><button data-x>إغلاق</button></div></div>
   <div class="sub" style="margin-bottom:8px">انحفظ التسليم ✓ والعداد ${g.mode==='reset'?'تصفّر':'انخصمت منه قيمة الهدية'}.</div><div class="doc">${CURDOC.html}</div><div class="err" id="dle"></div>`)}
 function printDoc(html,title){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.appendChild(f);
@@ -657,7 +686,7 @@ async function htmlToPdf(html){
   inner.innerHTML=html;box.appendChild(inner);document.body.appendChild(box);
   try{
     await Promise.all([...inner.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
-    const H=Math.ceil(inner.scrollHeight),top=inner.getBoundingClientRect().top;
+    const H=Math.ceil(inner.scrollHeight)+24,top=inner.getBoundingClientRect().top;
     const cuts=[...inner.querySelectorAll('tr,p,h2,table,div')].map(e=>Math.round(e.getBoundingClientRect().bottom-top)).filter(y=>y>0&&y<H).sort((x,y)=>x-y);
     const xml=new XMLSerializer().serializeToString(inner);
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
