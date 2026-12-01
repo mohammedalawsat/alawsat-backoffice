@@ -83,6 +83,11 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--soft)}
 .bank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px}
 .bank div{text-align:center}.bank small{display:block;font-size:11px;color:var(--mute);line-height:1.3}.bank b{font-family:Cairo;font-size:16px}
 .bank .tot{background:var(--goldsoft);border-radius:8px}
+.rlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:12px}
+.rlist button{text-align:start;height:auto;padding:10px 12px;line-height:1.35;display:block}
+.rlist button small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
+.rlist button.on{border-color:var(--blue);background:var(--soft);box-shadow:inset 0 0 0 1px var(--blue)}
+#rpG td,#rpG th{white-space:nowrap}
 .sig{display:block;width:100%;height:180px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;margin:6px 0;cursor:crosshair}
 .thumb{display:block;max-height:120px;max-width:100%;border-radius:8px;margin-top:6px;object-fit:cover}
 .cbox{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);margin-bottom:6px}
@@ -152,6 +157,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
       <button data-v="dash" class="on">لوحة المتابعة</button>
       <button data-v="rew">الجوائز والأهداف</button>
       <button data-v="up">رفع البيانات</button>
+      <button data-v="rep">التقارير</button>
       <button data-v="set">الإعدادات</button>
       <span id="who" style="font-size:13px;color:#cfe8d6;align-self:center"></span>
       <button id="out">خروج</button>
@@ -226,6 +232,23 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
           <button id="exp">تصدير تقرير الفترة</button>
         </div>
         <div class="log" id="log" style="margin-top:12px">جاهز.</div>
+      </div>
+    </div>
+
+    <div id="v-rep" class="hide">
+      <div class="card">
+        <h2 id="rpT">التقارير</h2>
+        <div class="sub" id="rpS">كل التقارير تتبع الفلاتر اللي فوك: الريجن، المحافظة، القناة، البراند، والفترة.</div>
+        <div class="rlist" id="rpL"></div>
+      </div>
+      <div class="card">
+        <div class="top" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <div><h2 id="rpH" style="margin:0"></h2><div class="sub" id="rpD"></div></div>
+          <div class="row"><button class="pri" id="rpX">تصدير Excel</button><button id="rpA">تصدير كل التقارير بملف واحد</button></div>
+        </div>
+        <div class="kpis" id="rpK"></div>
+        <div class="scroll"><table id="rpG"></table></div>
+        <div class="sub" id="rpN" style="margin-top:8px"></div><div class="err" id="rpE"></div>
       </div>
     </div>
 
@@ -407,6 +430,7 @@ bind('#fR','R',()=>{F.G='';govs()});bind('#fG','G');bind('#fC','C');bind('#fB','
 
 /* ---------- render ---------- */
 function render(){
+  try{if(!$('#v-rep').classList.contains('hide'))renderReports()}catch(e){}
   $('#demo').classList.toggle('hide',!S.demo);
   const acc=visible().map(account).map(a=>F.B?{...a,per:a.per.filter(p=>p.brand===F.B)}:a).map(a=>{
     const near=a.per.filter(p=>p.next).sort((x,y)=>y.pct-x.pct)[0];return {...a,near,won:a.per.filter(p=>p.top),cartons:a.per.reduce((s,p)=>s+p.cartons,0),amount:a.per.reduce((s,p)=>s+p.amount,0)}});
@@ -805,6 +829,73 @@ async function importExport(rows){
 $('#cf').addEventListener('submit',async e=>{e.preventDefault();const list=$('#cC').value.split(/[,،\n]/).map(s=>s.trim()).filter(Boolean);
   if(!list.length)return $('#ce').textContent='لازم قناة وحدة على الأقل.';S.cfg={...S.cfg,channels:list};LS.set('cfg',S.cfg);initFilters();render();
   try{if(DB)await DB.doc('app/config').set(S.cfg);$('#ce').textContent='انحفظت. القنوات الجديدة تتطبق على الملفات اللي ترفعها من هسه.'}catch(x){$('#ce').textContent='ما انحفظ: ما عندك صلاحية تعديل أو صار خطأ بالاتصال.'}});
+/* ---------- reports ---------- */
+const prevP=(y,P)=>P==='Y'?[y-1,'Y']:P[0]==='Q'?(+P[1]===1?[y-1,'Q4']:[y,'Q'+(+P[1]-1)]):(+P.slice(1)===1?[y-1,'M12']:[y,'M'+(+P.slice(1)-1)]);
+function inPer(d,y,P){const yy=+d.slice(0,4),mo=+d.slice(5,7);if(yy!==+y)return false;return P==='Y'?true:P[0]==='Q'?Math.ceil(mo/3)===+P.slice(1):mo===+P.slice(1)}
+const pct=(a,b)=>b?Math.round((a-b)/b*1000)/10:'';
+const ACC=()=>visible().map(account).map(a=>F.B?{...a,per:a.per.filter(p=>p.brand===F.B)}:a);
+const giftsVis=()=>{const codes=new Set(visible().map(m=>m.code));return S.gifts.filter(g=>codes.has(g.code)&&(!F.B||g.brand===F.B)&&g.pk.startsWith(F.Y+'-')&&(()=>{const e=pEnd(g.pk.split('-')[1]);return F.P==='Y'||(e>=pStart(F.P)&&e<=pEnd(F.P))})())};
+const MN=c=>S.merchants.find(m=>m.code===c)||{name:c,gov:'',channel:'',agent:''};
+const REPORTS=[
+ {id:'perf',t:'أداء التجار',d:'مبيعات كل تاجر بالفترة ومقارنتها بالفترة السابقة',
+  cols:['الكود','التاجر','المحافظة','القناة','المندوب','عدد الفواتير','كارتون','المبيعات $','كارتون الفترة السابقة','النمو %','براندات','هدايا مستحقة','هدايا مسلّمة'],
+  rows(){const [py,pp]=prevP(+F.Y,F.P);return ACC().map(a=>{const prev=S.sales.filter(s=>s.code===a.m.code&&(!F.B||s.brand===F.B)&&inPer(s.date,py,pp)).reduce((t,s)=>t+s.cartons,0);
+   return [a.m.code,a.m.name,a.m.gov,a.m.channel,a.m.agent||'',a.per.reduce((t,p)=>t+p.rows.length,0),r2(a.per.reduce((t,p)=>t+p.cartons,0)),r2(a.per.reduce((t,p)=>t+p.amount,0)),r2(prev),pct(a.per.reduce((t,p)=>t+p.cartons,0),prev),a.per.filter(p=>p.cartons).length,a.per.filter(p=>p.top).length,a.per.reduce((t,p)=>t+p.dl.length,0)]}).sort((x,y)=>y[7]-x[7])},
+  kpi(r){return [['تجار',r.length],['كارتون',r.reduce((t,x)=>t+x[6],0)],['مبيعات $',r.reduce((t,x)=>t+x[7],0)],['نمو',pct(r.reduce((t,x)=>t+x[6],0),r.reduce((t,x)=>t+x[8],0))+'%']]}},
+ {id:'left',t:'المتبقي لكل تاجر',d:'رصيد البنك والمتبقي للهدية الجاية بكل براند',
+  cols:['الكود','التاجر','المحافظة','البراند','مرحّل كارتون','مبيعات الفترة كارتون','مستخدم بهدايا','رصيد البنك كارتون','رصيد البنك $','الهدية المستحقة','الهدية الجاية','هدف الهدية الجاية','الباقي','الوحدة','الإنجاز %'],
+  rows(){return ACC().flatMap(a=>a.per.map(p=>[a.m.code,a.m.name,a.m.gov,p.brand,r2(p.carC),r2(p.cartons),r2(p.dl.reduce((t,g)=>t+(+g.usedC||0),0)),r2(p.balC),r2(p.balA),p.top?p.top.gift:'',p.next?p.next.gift:'',p.next?p.next.target:'',p.next?r2(p.next.left):0,p.next?(p.next.basis==='مبلغ'?'$':'كارتون'):'',p.next?Math.round(p.pct*1000)/10:100])).sort((x,y)=>y[14]-x[14])},
+  kpi(r){return [['سطور',r.length],['واصلين هدية',r.filter(x=>x[9]).length],['80% وفوك',r.filter(x=>x[14]>=80&&x[10]).length]]}},
+ {id:'pend',t:'هدايا مستحقة غير مسلّمة',d:'التجار اللي وصلوا هدية وبعد ما استلموها — للتجهيز والمتابعة',
+  cols:['الكود','التاجر','المحافظة','القناة','المندوب','البراند','الهدية','الهدف','الرصيد الحالي','الوحدة','الهاتف'],
+  rows(){return ACC().flatMap(a=>a.per.filter(p=>p.top).map(p=>{const u=p.top.basis==='مبلغ';return [a.m.code,a.m.name,a.m.gov,a.m.channel,a.m.agent||'',p.brand,p.top.gift,p.top.target,r2(u?p.balA:p.balC),u?'$':'كارتون',(S.contracts[a.m.code]||{}).phone||a.m.phone||'']}))},
+  kpi(r){const g={};r.forEach(x=>g[x[6]]=(g[x[6]]||0)+1);return [['هدايا لازم تتسلم',r.length],...Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,3)]}},
+ {id:'gifts',t:'تسليم الهدايا',d:'كل الهدايا اللي انسلّمت بالفترة ويه المستلم والتوقيع',
+  cols:['التاريخ','الكود','التاجر','المحافظة','البراند','الهدية','عن فترة','القيمة المخصومة','الوحدة','المستلم','موقّع إلكترونياً','صور','سجّلها','رقم الإيصال','ملاحظات'],
+  rows(){return giftsVis().sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{const m=MN(g.code);return [g.date,g.code,m.name,m.gov,g.brand,g.gift,PKL(g.pk),g.target,g.basis==='مبلغ'?'$':'كارتون',g.receiver||'',g.sig?'نعم':'لا',g.p1&&g.p2?'نعم':'لا',g.by||'',g.id.toUpperCase(),g.note||'']})},
+  kpi(r){const g={};r.forEach(x=>g[x[5]]=(g[x[5]]||0)+1);return [['هدايا مسلّمة',r.length],['تجار',new Set(r.map(x=>x[1])).size],...Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,2)]}},
+ {id:'brand',t:'أداء البراندات',d:'مبيعات وتجار وهدايا كل براند',
+  cols:['البراند','تجار نشطين','عدد الفواتير','كارتون','المبيعات $','الفترة السابقة كارتون','النمو %','تجار واصلين هدية','هدايا مسلّمة'],
+  rows(){const [py,pp]=prevP(+F.Y,F.P);const A=ACC();const codes=new Set(A.map(a=>a.m.code));return BRANDS.filter(b=>!F.B||b===F.B).map(b=>{const ps=A.flatMap(a=>a.per.filter(p=>p.brand===b));
+   const c=ps.reduce((t,p)=>t+p.cartons,0),prev=S.sales.filter(s=>s.brand===b&&codes.has(s.code)&&inPer(s.date,py,pp)).reduce((t,s)=>t+s.cartons,0);
+   return [b,ps.filter(p=>p.cartons).length,ps.reduce((t,p)=>t+p.rows.length,0),r2(c),r2(ps.reduce((t,p)=>t+p.amount,0)),r2(prev),pct(c,prev),ps.filter(p=>p.top).length,ps.reduce((t,p)=>t+p.dl.length,0)]})},
+  kpi(r){return [['كارتون',r.reduce((t,x)=>t+x[3],0)],['مبيعات $',r.reduce((t,x)=>t+x[4],0)]]}},
+ {id:'rep',t:'أداء المندوبين',d:'تجار ومبيعات وهدايا كل مندوب',
+  cols:['المندوب','عدد التجار','تجار نشطين','كارتون','المبيعات $','تجار واصلين هدية','هدايا مسلّمة','متوسط مبيعات التاجر $'],
+  rows(){const g={};ACC().forEach(a=>{const k=a.m.agent||'بدون مندوب';const o=g[k]||(g[k]=[k,0,0,0,0,0,0]);const c=a.per.reduce((t,p)=>t+p.cartons,0);
+   o[1]++;if(c)o[2]++;o[3]+=c;o[4]+=a.per.reduce((t,p)=>t+p.amount,0);if(a.per.some(p=>p.top))o[5]++;o[6]+=a.per.reduce((t,p)=>t+p.dl.length,0)});
+   return Object.values(g).map(o=>[o[0],o[1],o[2],r2(o[3]),r2(o[4]),o[5],o[6],o[1]?r2(o[4]/o[1]):0]).sort((x,y)=>y[4]-x[4])},
+  kpi(r){return [['مندوبين',r.length],['مبيعات $',r.reduce((t,x)=>t+x[4],0)]]}},
+ {id:'con',t:'العقود',d:'حالة عقد كل تاجر وتحقيق تارگت العقد السنوي',
+  cols:['الكود','التاجر','المحافظة','رقم العقد','البداية','النهاية','الحالة','الخصم %','الريبيت %','الدفع','تارگت العقد كارتون','المحقق كارتون','التحقيق %','تارگت العقد $','المحقق $','التحقيق %','ملف PDF'],
+  rows(){return visible().map(m=>{const c=S.contracts[m.code];const y=yearTot(m.code);if(!c)return [m.code,m.name,m.gov,'','','','بدون عقد','','','','',r2(y.c),'','',r2(y.v),'','لا'];const s=conState(c);
+   return [m.code,m.name,m.gov,c.no||'',c.start||'',c.end||'',s?s[1]:'',c.disc,c.rebate,c.pay||'',c.tCartons,r2(y.c),c.tCartons?Math.round(y.c/c.tCartons*1000)/10:'',c.tAmount,r2(y.v),c.tAmount?Math.round(y.v/c.tAmount*1000)/10:'',c.file?'نعم':'لا']})},
+  kpi(r){return [['بعقد',r.filter(x=>x[3]).length],['بدون عقد',r.filter(x=>!x[3]).length],['منتهية أو قريبة',r.filter(x=>/منتهي|ينتهي/.test(x[6])).length]]}},
+ {id:'idle',t:'تجار متوقفين',d:'تجار اشتروا بالفترة السابقة وما اشتروا بهذي الفترة',
+  cols:['الكود','التاجر','المحافظة','القناة','المندوب','كارتون الفترة السابقة','مبيعات الفترة السابقة $','آخر فاتورة','الهاتف'],
+  rows(){const [py,pp]=prevP(+F.Y,F.P);return ACC().filter(a=>!a.per.some(p=>p.cartons)).map(a=>{const ps=S.sales.filter(s=>s.code===a.m.code&&(!F.B||s.brand===F.B));const pv=ps.filter(s=>inPer(s.date,py,pp));
+   return pv.length?[a.m.code,a.m.name,a.m.gov,a.m.channel,a.m.agent||'',r2(pv.reduce((t,s)=>t+s.cartons,0)),r2(pv.reduce((t,s)=>t+s.amount,0)),ps.map(s=>s.date).sort().pop()||'',(S.contracts[a.m.code]||{}).phone||a.m.phone||'']:null}).filter(Boolean)},
+  kpi(r){return [['تجار متوقفين',r.length],['مبيعات ضايعة $',r.reduce((t,x)=>t+x[6],0)]]}}
+];
+const r2=v=>Math.round((+v||0)*100)/100;
+let RP='perf';
+function renderReports(){
+  $('#rpL').innerHTML=REPORTS.map(r=>`<button data-rp="${r.id}" class="${r.id===RP?'on':''}">${r.t}<small>${r.d}</small></button>`).join('');
+  const R=REPORTS.find(r=>r.id===RP),rows=R.rows();$('#rpH').textContent=R.t;$('#rpD').textContent=`${pLabel()} · ${fmt(rows.length)} سطر`;
+  $('#rpK').innerHTML=(R.kpi?R.kpi(rows):[]).map(([l,v])=>`<div class="kpi"><small>${esc(l)}</small><b class="num">${typeof v==='number'?fmt(v):esc(v)}</b></div>`).join('');
+  const num=v=>typeof v==='number';
+  $('#rpG').innerHTML=`<thead><tr>${R.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,300).map(r=>`<tr>${r.map(v=>`<td class="${num(v)?'num':''}">${num(v)?fmt(v):esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${R.cols.length}" class="sub">ماكو بيانات بهذي الفلاتر.</td></tr>`}</tbody>`;
+  $('#rpN').textContent=rows.length>300?`يعرض أول 300 سطر — ملف الإكسل بيه كل الـ ${fmt(rows.length)} سطر.`:'';
+  ['#rpX','#rpA'].forEach(s=>$(s).classList.toggle('hide',!can('exp')));
+}
+$('#rpL').addEventListener('click',e=>{const b=e.target.closest('button[data-rp]');if(b){RP=b.dataset.rp;renderReports()}});
+function sheetOf(R){const ws=XLSX.utils.aoa_to_sheet([[R.t+' — '+pLabel()],[],R.cols,...R.rows()]);ws['!cols']=R.cols.map(c=>({wch:Math.max(10,c.length+4)}));ws['!views']=[{RTL:true}];return ws}
+async function xlsxOut(wb,name){const el=$('#rpE');if(!window.XLSX)return el.textContent='مكتبة الإكسل ما اشتغلت، حدّث الصفحة.';if(!canDL())return el.textContent='التنزيل غير متاح بهذا العرض.';
+  if(!wb.Workbook)wb.Workbook={};wb.Workbook.Views=[{RTL:true}];
+  try{await dlSave({filename:name,data:new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}))});el.textContent=''}catch(e){el.textContent=e.code==='declined'?'':'ما گدرنا ننزل الملف هنا.'}}
+$('#rpX').addEventListener('click',()=>{const R=REPORTS.find(r=>r.id===RP);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheetOf(R),R.t.slice(0,31));xlsxOut(wb,`${R.t}-${F.Y}-${F.P}.xlsx`)});
+$('#rpA').addEventListener('click',()=>{const wb=XLSX.utils.book_new();REPORTS.forEach(R=>XLSX.utils.book_append_sheet(wb,sheetOf(R),R.t.slice(0,31)));xlsxOut(wb,`تقارير-بنك-الأوسط-${F.Y}-${F.P}.xlsx`)});
+
 async function saveXlsx(wb,name){
   if(!canDL()){log('التنزيل غير متاح بهذا العرض.');return}
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
@@ -822,14 +913,14 @@ $('#exp').addEventListener('click',()=>{if(!window.XLSX)return log('مكتبة �
 
 /* ---------- nav + login ---------- */
 function show(v){document.querySelectorAll('nav button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
-  ['dash','rew','up','set'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));}
+  ['dash','rew','up','rep','set'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));if(v==='rep')renderReports()}
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
 
 /* ---------- users & permissions ---------- */
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ba:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+s}}
 const ADMIN={u:'admin',name:'مدير النظام',role:'mgr',region:'',perms:ROLES.mgr,active:true};
 function applyPerms(){
-  const vis={dash:true,rew:can('rew'),up:can('up')||can('exp'),set:can('set')};
+  const vis={dash:true,rep:true,rew:can('rew'),up:can('up')||can('exp'),set:can('set')};
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('hide',!vis[b.dataset.v]));
   ['#tpl','#pick'].forEach(s=>$(s).classList.toggle('hide',!can('up')));$('#exp').classList.toggle('hide',!can('exp'));
   $('#who').textContent=CUR.name;
