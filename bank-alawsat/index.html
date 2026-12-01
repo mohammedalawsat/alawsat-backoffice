@@ -555,16 +555,56 @@ function statementHTML(m){
 }
 function statement(code){
   const m=S.merchants.find(x=>x.code===code);const body=statementHTML(m);
-  openSheet(`<div class="top"><h2>كشف استحقاق</h2><div class="row">${canDL()?`<button class="pri" data-dl="${esc(code)}">تنزيل الكشف</button>`:''}<button data-back="${esc(code)}">رجوع</button><button data-x>إغلاق</button></div></div>
-  <div class="sub" style="margin-bottom:8px">ينزل كملف تفتحه بالمتصفح وتطبعه أو تحفظه PDF.</div><div class="doc">${body}</div><div class="err" id="dle"></div>`);
+  openSheet(`<div class="top"><h2>كشف استحقاق</h2><div class="row">
+   ${!HOSTED?`<button class="pri" data-pr="${esc(code)}">طباعة</button>`:''}
+   ${canDL()?`<button class="${HOSTED?'pri':''}" data-pdf="${esc(code)}">تصدير PDF</button>`:''}
+   ${HOSTED&&canDL()?`<button data-dl="${esc(code)}">ملف جاهز للطباعة</button>`:''}
+   <button data-back="${esc(code)}">رجوع</button><button data-x>إغلاق</button></div></div>
+  <div class="sub" style="margin-bottom:8px">${HOSTED?'«تصدير PDF» ينزل الكشف PDF مباشرة. «ملف جاهز للطباعة» ينزل ملف يفتح ويطلع لك نافذة الطباعة.':'«طباعة» تفتح نافذة الطباعة مباشرة، و«تصدير PDF» ينزل الكشف كملف PDF.'}</div>
+  <div class="doc">${body}</div><div class="err" id="dle"></div>`);
 }
+const stmtDoc=(m,auto)=>`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف استحقاق ${esc(m.code)}</title><style>@page{size:A4;margin:12mm}body{margin:0;padding:12px}table{page-break-inside:auto}tr{page-break-inside:avoid}</style></head><body>${statementHTML(m)}${auto?'<script>window.onload=()=>window.print()<\/script>':''}</body></html>`;
+function printStatement(code){const m=S.merchants.find(x=>x.code===code);
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.appendChild(f);
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){$('#dle').textContent='الطباعة المباشرة ما اشتغلت هنا، استخدم «تصدير PDF».'}setTimeout(()=>f.remove(),60000)};
+  f.srcdoc=stmtDoc(m,false)}
+let PDFLIB=null;
+function loadPdfLib(){return PDFLIB||(PDFLIB=new Promise((ok,no)=>{if(window.jspdf)return ok();const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>ok();s.onerror=()=>{PDFLIB=null;no()};document.head.appendChild(s)}))}
+/* renders HTML with the browser's own engine (keeps Arabic shaping) → A4 PDF */
+async function htmlToPdf(html){
+  await loadPdfLib();const W=718;
+  const box=document.createElement('div');box.dir='ltr';box.style.cssText='position:fixed;left:0;top:0;z-index:-9999;visibility:hidden;pointer-events:none';
+  const inner=document.createElement('div');inner.dir='rtl';inner.style.cssText=`width:${W}px;background:#fff;color:#111;padding:6px;font-family:Tahoma,Arial,sans-serif;box-sizing:border-box`;
+  inner.innerHTML=html;box.appendChild(inner);document.body.appendChild(box);
+  try{
+    await Promise.all([...inner.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+    const H=Math.ceil(inner.scrollHeight),top=inner.getBoundingClientRect().top;
+    const cuts=[...inner.querySelectorAll('tr,p,h2,table,div')].map(e=>Math.round(e.getBoundingClientRect().bottom-top)).filter(y=>y>0&&y<H).sort((x,y)=>x-y);
+    const xml=new XMLSerializer().serializeToString(inner);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
+    const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+    const S2=2,cv=document.createElement('canvas');cv.width=W*S2;cv.height=H*S2;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+    const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    const mm=190/W,pageH=Math.floor(277/mm);let y=0,first=true;
+    while(y<H-2){let end=Math.min(H,y+pageH);if(end<H){const c=cuts.filter(v=>v>y+pageH*0.5&&v<=end).pop();if(c)end=c}
+      const sl=document.createElement('canvas');sl.width=cv.width;sl.height=(end-y)*S2;const sc=sl.getContext('2d');sc.fillStyle='#fff';sc.fillRect(0,0,sl.width,sl.height);
+      sc.drawImage(cv,0,y*S2,cv.width,(end-y)*S2,0,0,sl.width,sl.height);
+      if(!first)pdf.addPage();first=false;pdf.addImage(sl.toDataURL('image/jpeg',0.95),'JPEG',10,10,190,(end-y)*mm);y=end}
+    return pdf.output('blob');
+  }finally{box.remove()}
+}
+async function pdfStatement(code,btn){const m=S.merchants.find(x=>x.code===code);const el=$('#dle');const lab=btn.textContent;btn.disabled=true;btn.textContent='جاري التجهيز…';
+  try{const blob=await htmlToPdf(statementHTML(m));await dlSave({filename:`كشف-استحقاق-${m.code}-${F.Y}${F.P}.pdf`,data:blob});el.textContent=''}
+  catch(e){el.textContent=e&&e.code==='declined'?'':'ما گدرنا نجهز الـ PDF على هذا المتصفح. جرّب «ملف جاهز للطباعة» أو «طباعة» واختار Save as PDF.'}
+  finally{btn.disabled=false;btn.textContent=lab}}
 async function dlStatement(code){
   const m=S.merchants.find(x=>x.code===code);
-  const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف استحقاق ${esc(m.code)}</title><style>@page{size:A4;margin:14mm}body{margin:24px}</style></head><body>${statementHTML(m)}<script>window.onload=()=>window.print()<\/script></body></html>`;
+  const html=stmtDoc(m,true);
   try{await dlSave({filename:`كشف-استحقاق-${m.code}-${F.Y}${F.P}.html`,data:html})}catch(e){$('#dle').textContent=e.code==='declined'?'':'ما گدرنا ننزل الملف هنا.'}
 }
 $('#sheet').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.hasAttribute('data-x'))closeSheet();else if(t.dataset.st)statement(t.dataset.st);else if(t.dataset.back)detail(t.dataset.back);else if(t.dataset.dl)dlStatement(t.dataset.dl)});
+  if(t.hasAttribute('data-x'))closeSheet();else if(t.dataset.st)statement(t.dataset.st);else if(t.dataset.back)detail(t.dataset.back);else if(t.dataset.dl)dlStatement(t.dataset.dl);else if(t.dataset.pr)printStatement(t.dataset.pr);else if(t.dataset.pdf)pdfStatement(t.dataset.pdf,t)});
 $('#mt').addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(tr)detail(tr.dataset.c)});
 
 /* ---------- rewards back office ---------- */
