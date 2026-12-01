@@ -268,12 +268,12 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>(Math.round((+n||0)*10)/10).toLocaleString('en-US',{maximumFractionDigits:1});
 const BRANDS=['انكور حليب','انكور جبن','هنكل بيرت','دابر معجون اسنان','هاجين'];
 const PT={Q:'ربعي',Y:'سنوي',M:'شهري'};
-const S={contracts:{},merchants:[],rewards:[],sales:[],users:[],cfg:{channels:['SubD-C','WholeSale','Distributor']},chunks:{},demo:true};
+const S={gifts:[],contracts:{},merchants:[],rewards:[],sales:[],users:[],cfg:{channels:['SubD-C','WholeSale','Distributor']},chunks:{},demo:true};
 let loaded;const ready=new Promise(r=>loaded=r);
-const PERMS=[['rew','تعديل الجوائز والأهداف'],['up','رفع وتحديث البيانات'],['st','إصدار كشف الاستحقاق'],['exp','تصدير التقارير'],['con','رفع وتعديل عقود التجار'],['set','إدارة المستخدمين (الإعدادات)']];
-const ROLES={mgr:['rew','up','st','exp','con','set'],sup:['st','exp'],rep:[]};
+const PERMS=[['rew','تعديل الجوائز والأهداف'],['up','رفع وتحديث البيانات'],['st','إصدار كشف الاستحقاق'],['exp','تصدير التقارير'],['gift','تسجيل تسليم الهدايا'],['con','رفع وتعديل عقود التجار'],['set','إدارة المستخدمين (الإعدادات)']];
+const ROLES={mgr:['rew','up','st','exp','gift','con','set'],sup:['st','exp','gift'],rep:[]};
 const RNAME={mgr:'مدير',sup:'مشرف مبيعات',rep:'مندوب / وكيل','':'مخصص'};
-let CUR=null;const can=p=>!!CUR&&(CUR.u==='admin'||(CUR.perms||[]).includes(p)||(p==='con'&&CUR.role==='mgr'));
+let CUR=null;const can=p=>!!CUR&&(CUR.u==='admin'||(CUR.perms||[]).includes(p)||((p==='con'||p==='gift')&&CUR.role==='mgr'));
 let DB=null,DL=null;
 const HOSTED=!!(window.claude&&window.claude.use);const canDL=()=>!!DL||!HOSTED;
 async function dlSave(o){if(DL)return DL.save(o);const blob=o.data instanceof Blob?o.data:new Blob([o.data]);const a=document.createElement('a');
@@ -319,7 +319,8 @@ const unpackS=a=>({code:a[0],brand:a[1],date:a[2],inv:a[3],cartons:+a[4],amount:
 async function load(){
   let got=false;
   if(DB){try{
-    const [m,rw,sc,us,cf,ct]=await Promise.all([DB.doc('app/merchants').get(),DB.doc('app/rewards').get(),DB.collection('sales').get(),DB.doc('app/users').get(),DB.doc('app/config').get(),DB.collection('contracts').get()]);
+    const [m,rw,sc,us,cf,ct,gf]=await Promise.all([DB.doc('app/merchants').get(),DB.doc('app/rewards').get(),DB.collection('sales').get(),DB.doc('app/users').get(),DB.doc('app/config').get(),DB.collection('contracts').get(),DB.collection('gifts').get()]);
+    S.gifts=gf.docs.map(d=>d.data()).filter(x=>x&&x.id);
     S.contracts={};ct.docs.forEach(d=>{const x=d.data();if(x&&x.code)S.contracts[x.code]=x});
     if(cf.exists&&Array.isArray(cf.data().channels))S.cfg={...S.cfg,...cf.data()};
     S.chunks={};sc.docs.forEach(d=>{const k=d.id.split('~')[0];S.chunks[k]=(S.chunks[k]||0)+1});
@@ -328,8 +329,8 @@ async function load(){
     if(rw.exists)S.rewards=rw.data().rows||[];
     if(!sc.empty)S.sales=sc.docs.flatMap(d=>(d.data().rows||[]).map(unpackS));
   }catch(e){}}
-  else{S.users=LS.get('users')||[];S.contracts=LS.get('contracts')||{};const c=LS.get('cfg');if(c)S.cfg=c;const m=LS.get('merchants');if(m){S.merchants=m;S.rewards=LS.get('rewards')||[];S.sales=(LS.get('sales')||[]).map(unpackS);got=true}}
-  if(!got){const c=S.contracts;Object.assign(S,demo());if(Object.keys(c).length)S.contracts=c;S.demo=true}else{S.demo=false;if(!S.rewards.length)S.rewards=demo().rewards}
+  else{S.users=LS.get('users')||[];S.contracts=LS.get('contracts')||{};S.gifts=LS.get('gifts')||[];const c=LS.get('cfg');if(c)S.cfg=c;const m=LS.get('merchants');if(m){S.merchants=m;S.rewards=LS.get('rewards')||[];S.sales=(LS.get('sales')||[]).map(unpackS);got=true}}
+  if(!got){const c=S.contracts,g=S.gifts;Object.assign(S,demo());if(g.length)S.gifts=g;if(Object.keys(c).length)S.contracts=c;S.demo=true}else{S.demo=false;if(!S.rewards.length)S.rewards=demo().rewards}
   initFilters();render();loaded();
 }
 async function saveDoc(path,body){if(DB){await DB.doc(path).set(body)}}
@@ -349,16 +350,19 @@ async function saveAll(parts){
 const F={R:'',G:'',C:'',B:'',Y:2026,P:'Q4',S:''};
 function inP(d){const y=+d.slice(0,4),mo=+d.slice(5,7);if(y!==+F.Y)return false;const t=F.P[0],n=+F.P.slice(1);
   return t==='Y'?true:t==='Q'?Math.ceil(mo/3)===n:mo===n}
+const pkey=()=>`${F.Y}-${F.P}`;
 const pLabel=()=>F.P==='Y'?`سنة ${F.Y}`:F.P[0]==='Q'?`الربع ${F.P.slice(1)} / ${F.Y}`:`شهر ${F.P.slice(1)} / ${F.Y}`;
 function account(m){
   const rows=S.sales.filter(s=>s.code===m.code&&inP(s.date));
   const brands=[...new Set(S.sales.filter(s=>s.code===m.code).map(s=>s.brand))];
   const per=brands.map(b=>{
     const rs=rows.filter(s=>s.brand===b);const cartons=rs.reduce((a,s)=>a+s.cartons,0),amount=rs.reduce((a,s)=>a+s.amount,0);
+    const dl=S.gifts.filter(g=>g.code===m.code&&g.brand===b&&g.pk===pkey()).sort((x,y)=>x.date.localeCompare(y.date));
+    const balC=Math.max(0,cartons-dl.reduce((s,g)=>s+(+g.usedC||0),0)),balA=Math.max(0,amount-dl.reduce((s,g)=>s+(+g.usedA||0),0));
     const tiers=S.rewards.filter(t=>t.brand===b&&t.period===PT[F.P[0]]&&(t.channel==='الكل'||t.channel===m.channel)).sort((a,c)=>a.target-c.target)
-      .map(t=>{const v=t.basis==='مبلغ'?amount:cartons;return {...t,v,done:v>=t.target,left:Math.max(0,t.target-v)}});
+      .map(t=>{const v=t.basis==='مبلغ'?balA:balC;return {...t,v,done:v>=t.target,left:Math.max(0,t.target-v)}});
     const won=tiers.filter(t=>t.done),next=tiers.find(t=>!t.done);
-    return {brand:b,rows:rs,cartons,amount,tiers,top:won[won.length-1]||null,next,pct:next?next.v/next.target:(tiers.length?1:0)};
+    return {brand:b,rows:rs,cartons,amount,balC,balA,dl,tiers,top:won[won.length-1]||null,next,pct:next?next.v/next.target:(tiers.length?1:0)};
   });
   const cand=per.filter(p=>p.next).sort((a,c)=>c.pct-a.pct)[0];
   return {m,per,won:per.filter(p=>p.top),near:cand,cartons:per.reduce((a,p)=>a+p.cartons,0),amount:per.reduce((a,p)=>a+p.amount,0)};
@@ -409,7 +413,7 @@ function render(){
     <i><span style="width:${p.toFixed(0)}%"></span></i><small>${esc(t.brand)} · وصل <span class="num">${fmt(t.hit)}</span> من <span class="num">${fmt(t.n)}</span> تاجر</small></div>`}).join('')
     :'<div class="lsub">ماكو أهداف لهذي الفترة. ضيفها من تبويب «الجوائز والأهداف».</div>';
   $('#kpis').innerHTML=[['عدد التجار',fmt(acc.length)],['الكارتون بالفترة',fmt(acc.reduce((s,a)=>s+a.cartons,0))],['المبيعات بالفترة ($)',fmt(acc.reduce((s,a)=>s+a.amount,0))],
-    ['تجار وصلوا هدية',`${fmt(winners)} <small>(${fmt(gifts)} هدية)</small>`,'g'],['قريبين (80% وفوك)',fmt(close)]]
+    ['تجار وصلوا هدية',`${fmt(winners)} <small>(${fmt(gifts)} هدية)</small>`,'g'],['قريبين (80% وفوك)',fmt(close)],['هدايا مسلّمة بالفترة',fmt(acc.reduce((s,a)=>s+a.per.reduce((t,p)=>t+p.dl.length,0),0))]]
     .map(([l,v,c])=>`<div class="kpi ${c||''}"><small>${l}</small><b class="num">${v}</b></div>`).join('');
   $('#mt').innerHTML=acc.length?acc.map(a=>{const n=a.near;const p=n?Math.min(100,n.pct*100):100;
     return `<tr class="click" data-c="${esc(a.m.code)}"><td class="num">${esc(a.m.code)}</td><td><b>${esc(a.m.name)}</b><div>${conChip(a.m.code)}</div></td>
@@ -419,7 +423,7 @@ function render(){
     <td>${n?(()=>{const t=n.next,u=t.basis==='مبلغ';const q=v=>u?'$ '+fmt(v):fmt(v)+' كارتون';
       return `<div class="left"><small>باقي</small><b class="num">${q(t.left)}</b></div><div class="bar"><span style="width:${p.toFixed(0)}%"></span></div>
       <div class="sub num">${q(t.v)} من ${q(t.target)} · ${p.toFixed(0)}%</div>`})():`<div class="bar done"><span style="width:100%"></span></div><div class="sub">وصل كل الأهداف</div>`}</td>
-    <td>${a.won.map(w=>`<span class="chip g">${esc(w.top.gift)}</span>`).join('')||'<span class="sub">—</span>'}</td></tr>`}).join('')
+    <td>${a.won.map(w=>`<span class="chip g">${esc(w.top.gift)}</span>`).join('')}${a.per.flatMap(p=>p.dl).map(g=>`<span class="chip ok2">✓ ${esc(g.gift)} · ${esc(g.date)}</span>`).join('')||(a.won.length?'':'<span class="sub">—</span>')}</td></tr>`}).join('')
     :'<tr><td colspan="7" class="sub">ماكو تجار بهذي الفلاتر.</td></tr>';
   $('#bt').innerHTML=BRANDS.map(b=>{const ps=acc.flatMap(a=>a.per.filter(p=>p.brand===b));
     return `<tr><td>${esc(b)}</td><td class="num">${fmt(ps.length)}</td><td class="num">${fmt(ps.reduce((s,p)=>s+p.cartons,0))}</td><td class="num">${fmt(ps.reduce((s,p)=>s+p.amount,0))}</td><td class="num">${fmt(ps.filter(p=>p.top).length)}</td></tr>`}).join('');
@@ -448,14 +452,87 @@ function detail(code){
   <h3 style="margin:18px 0 6px">التارگتات — ${pLabel()}</h3>
   <div class="brands">${a.per.map(p=>`<div class="bcard"><h3>${esc(p.brand)}${p.top?`<span class="chip g">${esc(p.top.gift)}</span>`:''}</h3>
    <div class="sub num">${fmt(p.cartons)} كارتون · ${fmt(p.amount)} $ · ${fmt(p.rows.length)} فاتورة</div>
+   ${p.dl.length?`<div class="sub" style="margin-top:4px">الرصيد بعد التسليم: <b class="num">${fmt(p.balC)} كارتون · $ ${fmt(p.balA)}</b></div>${p.dl.map(g=>`<div class="sub"><span class="ok">✓ استلم ${esc(g.gift)}</span> بتاريخ <span class="num">${esc(g.date)}</span></div>`).join('')}`:''}
    ${p.next?`<div class="bar" style="margin:8px 0"><span style="width:${Math.min(100,p.pct*100).toFixed(0)}%"></span></div>`:''}
    ${p.tiers.map(t=>`<div class="trow"><span>${esc(t.gift)} <span class="sub num">(${fmt(t.target)} ${t.basis==='مبلغ'?'$':'كارتون'})</span></span>${t.done?'<span class="ok">وصل ✓</span>':`<span class="num">باقي ${fmt(t.left)}</span>`}</div>`).join('')||'<div class="sub">لا توجد أهداف لهذا البراند بهذي الفترة</div>'}
+   ${p.top&&can('gift')?`<button class="gold" style="margin-top:10px;width:100%" data-gv="${esc(m.code)}" data-gb="${esc(p.brand)}">تسليم الهدية</button>`:''}
   </div>`).join('')}</div>
+  ${giftsHTML(m)}
   <h3 style="margin:18px 0 6px">الفواتير بالفترة</h3>
   <div class="scroll"><table><thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>البراند</th><th>كارتون</th><th>المبلغ ($)</th></tr></thead><tbody>
   ${a.per.flatMap(p=>p.rows).sort((x,y)=>x.date.localeCompare(y.date)).map(s=>`<tr><td class="num">${esc(s.inv)}</td><td class="num">${esc(s.date)}</td><td>${esc(s.brand)}</td><td class="num">${fmt(s.cartons)}</td><td class="num">${fmt(s.amount)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">ماكو فواتير</td></tr>'}
   </tbody></table></div>`);
 }
+/* ---------- gift deliveries ---------- */
+const PKL=pk=>{const [y,pp]=pk.split('-');return pp==='Y'?`سنة ${y}`:pp[0]==='Q'?`الربع ${pp.slice(1)} / ${y}`:`شهر ${pp.slice(1)} / ${y}`};
+function giftsHTML(m){const g=S.gifts.filter(x=>x.code===m.code).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<h3 style="margin:18px 0 6px">سجل الهدايا المستلمة</h3>${g.length?`<div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>الهدية</th><th>البراند</th><th>الفترة</th><th>المستلم</th><th>سجّلها</th><th></th></tr></thead><tbody>
+  ${g.map(x=>`<tr><td class="num">${esc(x.date)}</td><td><b>${esc(x.gift)}</b>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</td><td>${esc(x.brand)}</td><td>${esc(PKL(x.pk))}</td><td>${esc(x.receiver||'—')}</td><td>${esc(x.by||'')}</td>
+  <td><div class="row"><button data-grc="${esc(x.id)}">إيصال</button>${x.proof?`<button data-gpf="${esc(x.id)}">الإثبات</button>`:''}${can('gift')?`<button data-gdel="${esc(x.id)}">إلغاء</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<div class="sub">ما مستلم أي هدية لحد هسه.</div>'}<div class="err" id="gerr"></div>`}
+function giftForm(code,brand){
+  const m=S.merchants.find(x=>x.code===code);const p=account(m).per.find(x=>x.brand===brand);if(!p||!p.top)return;
+  const won=p.tiers.filter(t=>t.done);const c=S.contracts[code];
+  openSheet(`<div class="top"><div><h2>تسليم هدية</h2><div class="sub">${esc(m.name)} · ${esc(brand)} · ${pLabel()}</div></div><button data-back="${esc(code)}">رجوع</button></div>
+  <form id="gf"><div class="grid2">
+   <label>الهدية<select id="g_t">${won.map((t,i)=>`<option value="${i}"${t===p.top?' selected':''}>${esc(t.gift)} (${fmt(t.target)} ${t.basis==='مبلغ'?'$':'كارتون'})</option>`).join('')}</select></label>
+   <label>تاريخ التسليم<input id="g_d" type="date" value="${today()}" required></label>
+   <label>اسم المستلم<input id="g_r" value="${esc(c&&c.owner||m.name)}" required></label>
+  </div>
+  <fieldset class="perms"><legend>بعد التسليم، العداد:</legend>
+   <label class="ck"><input type="radio" name="g_m" value="reset" checked> يتصفّر ويبدأ من صفر (الرصيد الحالي <span class="num">${fmt(p.balC)} كارتون · $ ${fmt(p.balA)}</span> ينحسب على الهدية)</label>
+   <label class="ck"><input type="radio" name="g_m" value="deduct"> تنخصم قيمة الهدية بس، والباقي يتدوّر للهدية الجاية</label>
+  </fieldset>
+  <label>ملاحظات<input id="g_n" placeholder="مثلاً: سُلّمت بحضور المندوب"></label>
+  ${AS||!HOSTED?`<label style="margin-top:10px">صورة أو وصل الاستلام (اختياري)<input type="file" id="g_f" accept="image/*,application/pdf" style="padding-top:8px"></label>`:''}
+  <div class="row" style="margin-top:14px"><button class="pri" type="submit">تأكيد التسليم</button><button type="button" data-back="${esc(code)}">إلغاء</button></div><div class="err" id="gferr"></div></form>`);
+  $('#gf').addEventListener('submit',async e=>{e.preventDefault();const t=won[+$('#g_t').value];const mode=document.querySelector('input[name=g_m]:checked').value;
+    let usedC=p.balC,usedA=p.balA;
+    if(mode==='deduct'){if(t.basis==='مبلغ'){usedA=t.target;usedC=p.balA?p.balC*t.target/p.balA:0}else{usedC=t.target;usedA=p.balC?p.balA*t.target/p.balC:0}}
+    const rec={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code,brand,pk:pkey(),gift:t.gift,target:t.target,basis:t.basis,
+      date:$('#g_d').value,receiver:$('#g_r').value.trim(),note:$('#g_n').value.trim(),mode,usedC:Math.round(usedC*100)/100,usedA:Math.round(usedA*100)/100,
+      balC:p.balC,balA:p.balA,by:CUR?CUR.name:'',at:new Date().toISOString(),proof:null};
+    $('#gferr').textContent='جاري الحفظ…';
+    try{const f=$('#g_f')&&$('#g_f').files[0];if(f)rec.proof=await saveProof(rec.id,f);
+      S.gifts.push(rec);LS.set('gifts',S.gifts);if(DB)await DB.doc('gifts/'+rec.id).set(rec);render();receipt(rec.id)}
+    catch(x){S.gifts=S.gifts.filter(g=>g.id!==rec.id);$('#gferr').textContent=x.msg||'ما انحفظ: ما عندك صلاحية أو صار خطأ بالاتصال.'}});
+}
+async function saveProof(id,f){if(f.size>20*1024*1024)throw {msg:'الملف أكبر من 20 ميگا.'};const meta={name:f.name,size:f.size,type:f.type||'application/octet-stream'};
+  if(AS){const r=await AS.upload(f,f.type?{}:{type:'application/pdf'});meta.id=r.id}else{await IDB.put('g_'+id,f);meta.local=1}return meta}
+async function delGift(id){const g=S.gifts.find(x=>x.id===id);if(!g)return;S.gifts=S.gifts.filter(x=>x.id!==id);LS.set('gifts',S.gifts);
+  try{if(DB)await DB.doc('gifts/'+id).delete();if(g.proof&&g.proof.id&&AS)AS.delete(g.proof.id).catch(()=>{});render();detail(g.code)}
+  catch(e){S.gifts.push(g);$('#gerr').textContent='ما انلغى: ما عندك صلاحية أو صار خطأ بالاتصال.'}}
+async function dlProof(id){const g=S.gifts.find(x=>x.id===id);if(!g||!g.proof)return;
+  try{let blob;if(g.proof.id){const r=await fetch('/_blob/'+g.proof.id);if(!r.ok)throw 0;blob=await r.blob()}else blob=await IDB.get('g_'+id);if(!blob)throw 0;
+    await dlSave({filename:g.proof.name||`اثبات-${id}`,data:blob})}catch(e){$('#gerr')&&($('#gerr').textContent=e&&e.code==='declined'?'':'ما گدرنا نجيب الملف من هذا الجهاز.')}}
+function receiptHTML(g){const m=S.merchants.find(x=>x.code===g.code)||{name:g.code,code:g.code,region:'',gov:'',channel:''};const td='style="border:1px solid #ccc;padding:8px"',th='style="border:1px solid #ccc;padding:8px;background:#e8f5ec;width:35%"';
+  return `<div style="font-family:Tahoma,sans-serif;direction:rtl;color:#111;line-height:1.7">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d8a3e;padding-bottom:10px;gap:10px"><img src="${LOGO}" alt="Al Awsat" style="height:52px;width:auto">
+  <div style="font-size:13px;text-align:end">رقم الإيصال: <b>${esc(g.id.toUpperCase())}</b><br>تاريخ التسليم: ${esc(g.date)}</div></div>
+  <h2 style="text-align:center;margin:16px 0;font-size:22px">إيصال استلام هدية</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:14px">
+  <tr><td ${th}>التاجر</td><td ${td}>${esc(m.name)} — ${esc(m.code)}</td></tr><tr><td ${th}>المنطقة / القناة</td><td ${td}>${esc(m.region)} / ${esc(m.gov)} — ${esc(m.channel)}</td></tr>
+  <tr><td ${th}>الهدية</td><td ${td}><b>${esc(g.gift)}</b></td></tr><tr><td ${th}>البراند</td><td ${td}>${esc(g.brand)}</td></tr>
+  <tr><td ${th}>عن فترة</td><td ${td}>${esc(PKL(g.pk))}</td></tr><tr><td ${th}>التارگت المحقق</td><td ${td}>${fmt(g.basis==='مبلغ'?g.balA:g.balC)} ${g.basis==='مبلغ'?'$':'كارتون'} (الهدف ${fmt(g.target)})</td></tr>
+  <tr><td ${th}>المستلم</td><td ${td}>${esc(g.receiver||'')}</td></tr>${g.note?`<tr><td ${th}>ملاحظات</td><td ${td}>${esc(g.note)}</td></tr>`:''}
+  <tr><td ${th}>سجّلها</td><td ${td}>${esc(g.by||'')}</td></tr></table>
+  <p style="font-size:14px;margin-top:14px">أقرّ أنا الموقّع أدناه باستلام الهدية المذكورة أعلاه بحالة جيدة من شركة الأوسط للتوزيع.</p>
+  <div style="display:flex;justify-content:space-between;margin-top:40px;font-size:14px;gap:20px"><div>توقيع مندوب الشركة<br><br>..................</div><div>توقيع المستلم<br><br>..................</div></div></div>`}
+let CURDOC=null;
+function receipt(id){const g=S.gifts.find(x=>x.id===id);if(!g)return;CURDOC={html:receiptHTML(g),name:`ايصال-استلام-${g.code}-${g.date}`};
+  openSheet(`<div class="top"><h2>إيصال استلام</h2><div class="row">${!HOSTED?'<button class="pri" data-dpr>طباعة</button>':''}${canDL()?`<button class="${HOSTED?'pri':''}" data-dpdf>تصدير PDF</button>`:''}<button data-back="${esc(g.code)}">رجوع</button><button data-x>إغلاق</button></div></div>
+  <div class="sub" style="margin-bottom:8px">انحفظ التسليم ✓ والعداد ${g.mode==='reset'?'تصفّر':'انخصمت منه قيمة الهدية'}.</div><div class="doc">${CURDOC.html}</div><div class="err" id="dle"></div>`)}
+function printDoc(html,title){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.appendChild(f);
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)};
+  f.srcdoc=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:12mm}body{margin:0;padding:12px}</style></head><body>${html}</body></html>`}
+$('#sheet').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gv)giftForm(b.dataset.gv,b.dataset.gb);
+  else if(b.dataset.grc)receipt(b.dataset.grc);
+  else if(b.dataset.gpf)dlProof(b.dataset.gpf);
+  else if(b.dataset.gdel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟ يرجع العداد';return}delGift(b.dataset.gdel)}
+  else if(b.hasAttribute('data-dpr')&&CURDOC)printDoc(CURDOC.html,CURDOC.name);
+  else if(b.hasAttribute('data-dpdf')&&CURDOC){const lab=b.textContent;b.disabled=true;b.textContent='جاري التجهيز…';
+    try{const blob=await htmlToPdf(CURDOC.html);await dlSave({filename:CURDOC.name+'.pdf',data:blob})}catch(x){$('#dle').textContent=x&&x.code==='declined'?'':'ما گدرنا نجهز الـ PDF على هذا المتصفح.'}finally{b.disabled=false;b.textContent=lab}}});
+
 /* ---------- contracts ---------- */
 let AS=null;
 const CF=[['no','رقم العقد'],['owner','صاحب المحل / المخوّل بالتوقيع'],['phone','الهاتف'],['address','العنوان'],['start','تاريخ البداية','date'],['end','تاريخ النهاية','date'],
@@ -546,8 +623,9 @@ function statementHTML(m){
   <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px"><tr><td ${td}><b>التاجر:</b> ${esc(m.name)}</td><td ${td}><b>الكود:</b> ${esc(m.code)}</td></tr>
   <tr><td ${td}><b>المنطقة:</b> ${esc(m.region)} / ${esc(m.gov)}</td><td ${td}><b>القناة:</b> ${esc(m.channel)}${m.agent?' — المندوب: '+esc(m.agent):''}</td></tr>
   <tr><td ${td} colspan="2"><b>الفترة:</b> ${pLabel()}</td></tr></table>
-  <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px"><tr><th ${th}>البراند</th><th ${th}>كارتون</th><th ${th}>المبيعات ($)</th><th ${th}>الهدية المستحقة</th></tr>
+  <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px"><tr><th ${th}>البراند</th><th ${th}>كارتون</th><th ${th}>المبيعات ($)</th><th ${th}>الهدية المستحقة (غير مستلمة)</th></tr>
   ${a.per.map(p=>`<tr><td ${td}>${esc(p.brand)}</td><td ${td}>${fmt(p.cartons)}</td><td ${td}>${fmt(p.amount)}</td><td ${td}><b>${p.top?esc(p.top.gift):'—'}</b></td></tr>`).join('')}</table>
+  ${(()=>{const d=a.per.flatMap(p=>p.dl);return d.length?`<div style="font-weight:700;margin:6px 0">الهدايا المسلّمة خلال الفترة</div><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px"><tr><th ${th}>التاريخ</th><th ${th}>البراند</th><th ${th}>الهدية</th><th ${th}>المستلم</th></tr>${d.map(g=>`<tr><td ${td}>${esc(g.date)}</td><td ${td}>${esc(g.brand)}</td><td ${td}>${esc(g.gift)}</td><td ${td}>${esc(g.receiver||'')}</td></tr>`).join('')}</table>`:''})()}
   <p style="font-size:14px">نشهد بأن التاجر المذكور أعلاه يستحق الهدايا المبينة أعلاه عن الفترة المذكورة، استناداً إلى الفواتير المرقمة التالية بمجموع <b>${fmt(a.cartons)}</b> كارتون ومبيعات <b>${fmt(a.amount)}</b> $:</p>
   <table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th ${th}>رقم الفاتورة</th><th ${th}>التاريخ</th><th ${th}>البراند</th><th ${th}>كارتون</th><th ${th}>المبلغ</th></tr>
   ${rows.map(s=>`<tr><td ${td}>${esc(s.inv)}</td><td ${td}>${esc(s.date)}</td><td ${td}>${esc(s.brand)}</td><td ${td}>${fmt(s.cartons)}</td><td ${td}>${fmt(s.amount)}</td></tr>`).join('')}</table>
@@ -694,8 +772,8 @@ $('#tpl').addEventListener('click',()=>{if(!window.XLSX)return log('مكتبة �
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H.r,['انكور حليب','ربعي','كارتون',600,'ليرة ذهب 5 غم','الكل'],['انكور حليب','ربعي','كارتون',1000,'موبايل آيفون','الكل']]),'الجوائز');
   saveXlsx(wb,'قالب-بنك-الأوسط.xlsx')});
 $('#exp').addEventListener('click',()=>{if(!window.XLSX)return log('مكتبة الإكسل ما اشتغلت.');
-  const aoa=[['كود_التاجر','اسم_التاجر','المحافظة','القناة','البراند','كارتون','المبلغ','الهدية المستحقة','الهدية الجاية','الباقي']];
-  visible().map(account).forEach(a=>a.per.forEach(p=>aoa.push([a.m.code,a.m.name,a.m.gov,a.m.channel,p.brand,p.cartons,p.amount,p.top?p.top.gift:'',p.next?p.next.gift:'',p.next?p.next.left:0])));
+  const aoa=[['كود_التاجر','اسم_التاجر','المحافظة','القناة','البراند','كارتون','المبلغ','الهدية المستحقة','الهدية الجاية','الباقي','هدايا مسلّمة بالفترة']];
+  visible().map(account).forEach(a=>a.per.forEach(p=>aoa.push([a.m.code,a.m.name,a.m.gov,a.m.channel,p.brand,p.cartons,p.amount,p.top?p.top.gift:'',p.next?p.next.gift:'',p.next?p.next.left:0,p.dl.map(g=>g.gift+' ('+g.date+')').join('، ')])));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'التقرير');saveXlsx(wb,`تقرير-بنك-الأوسط-${F.Y}-${F.P}.xlsx`)});
 
 /* ---------- nav + login ---------- */
