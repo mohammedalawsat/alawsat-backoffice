@@ -80,6 +80,13 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--soft)}
 .bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;min-width:90px}
 .bar>span{display:block;height:100%;background:var(--blue);border-radius:6px;transition:width .5s}
 .bar.done>span{background:var(--gold)}
+.cbox{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);margin-bottom:6px}
+.cbox h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 14px}
+.cgrid div{font-size:14px}.cgrid small{display:block;color:var(--mute);font-size:12px}.cgrid b{font-weight:600}
+.pdf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px;background:var(--paper)}
+.pdf .ic{width:38px;height:46px;border-radius:6px;background:#c62828;color:#fff;font:700 12px/46px Cairo;text-align:center;flex:none}
+.chip.bad{background:light-dark(#fde8e7,#3a1715);color:var(--bad)}.chip.ok2{background:var(--soft);color:var(--ok)}
 .left{display:inline-flex;align-items:baseline;gap:6px;background:var(--goldsoft);border:1px solid var(--gold);border-radius:10px;padding:2px 10px;margin-bottom:6px}
 .left small{font-size:12px;color:var(--mute)}.left b{font-family:Cairo;font-size:18px;color:var(--ink)}
 .sub{font-size:13px;color:var(--mute)}
@@ -261,12 +268,12 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>(Math.round((+n||0)*10)/10).toLocaleString('en-US',{maximumFractionDigits:1});
 const BRANDS=['انكور حليب','انكور جبن','هنكل بيرت','دابر معجون اسنان','هاجين'];
 const PT={Q:'ربعي',Y:'سنوي',M:'شهري'};
-const S={merchants:[],rewards:[],sales:[],users:[],cfg:{channels:['SubD-C','WholeSale','Distributor']},chunks:{},demo:true};
+const S={contracts:{},merchants:[],rewards:[],sales:[],users:[],cfg:{channels:['SubD-C','WholeSale','Distributor']},chunks:{},demo:true};
 let loaded;const ready=new Promise(r=>loaded=r);
-const PERMS=[['rew','تعديل الجوائز والأهداف'],['up','رفع وتحديث البيانات'],['st','إصدار كشف الاستحقاق'],['exp','تصدير التقارير'],['set','إدارة المستخدمين (الإعدادات)']];
-const ROLES={mgr:['rew','up','st','exp','set'],sup:['st','exp'],rep:[]};
+const PERMS=[['rew','تعديل الجوائز والأهداف'],['up','رفع وتحديث البيانات'],['st','إصدار كشف الاستحقاق'],['exp','تصدير التقارير'],['con','رفع وتعديل عقود التجار'],['set','إدارة المستخدمين (الإعدادات)']];
+const ROLES={mgr:['rew','up','st','exp','con','set'],sup:['st','exp'],rep:[]};
 const RNAME={mgr:'مدير',sup:'مشرف مبيعات',rep:'مندوب / وكيل','':'مخصص'};
-let CUR=null;const can=p=>!!CUR&&(CUR.u==='admin'||(CUR.perms||[]).includes(p));
+let CUR=null;const can=p=>!!CUR&&(CUR.u==='admin'||(CUR.perms||[]).includes(p)||(p==='con'&&CUR.role==='mgr'));
 let DB=null,DL=null;
 const HOSTED=!!(window.claude&&window.claude.use);const canDL=()=>!!DL||!HOSTED;
 async function dlSave(o){if(DL)return DL.save(o);const blob=o.data instanceof Blob?o.data:new Blob([o.data]);const a=document.createElement('a');
@@ -298,7 +305,11 @@ function demo(){
   R('هنكل بيرت','ربعي','مبلغ',15000,'تلفزيون 55 إنش'),R('هنكل بيرت','ربعي','مبلغ',25000,'ليرة ذهب 10 غم'),
   R('دابر معجون اسنان','ربعي','كارتون',200,'ساعة ذكية'),R('دابر معجون اسنان','ربعي','كارتون',320,'آيباد'),
   R('هاجين','شهري','كارتون',120,'بطاقة رصيد 50$'),R('هاجين','ربعي','كارتون',300,'مكنسة كهربائية'),R('هاجين','سنوي','كارتون',1300,'ثلاجة')];
-  return {merchants,rewards,sales};
+  const C=(code,no,owner,start,end,tC,tA,disc,reb,pay,days,limit,disp)=>({code,no,owner,phone:'0750 000 0000',address:'أربيل',start,end,tCartons:tC,tAmount:tA,disc,rebate:reb,pay,days,limit,display:disp,brands:'انكور، هنكل بيرت، دابر، هاجين',notes:'عقد تجريبي للعرض',file:null});
+  const contracts={'306004':C('306004','AW-2026-014','سعيد علي رانية','2026-01-01','2026-12-31',9000,250000,3,1.5,'آجل',30,50000,'رف كامل لانكور + ستاند دابر'),
+   '306563':C('306563','AW-2026-021','شركة الألفية','2026-03-01','2027-02-28',7000,200000,2.5,1,'آجل',21,35000,'مساحة عرض عند الكاشير'),
+   '401120':C('401120','AW-2025-088','مخازن الحدباء','2025-12-15','2026-12-15',8000,220000,3,2,'نقد',0,0,'ستاند هاجين')};
+  return {merchants,rewards,sales,contracts};
 }
 
 /* ---------- storage ---------- */
@@ -308,7 +319,8 @@ const unpackS=a=>({code:a[0],brand:a[1],date:a[2],inv:a[3],cartons:+a[4],amount:
 async function load(){
   let got=false;
   if(DB){try{
-    const [m,rw,sc,us,cf]=await Promise.all([DB.doc('app/merchants').get(),DB.doc('app/rewards').get(),DB.collection('sales').get(),DB.doc('app/users').get(),DB.doc('app/config').get()]);
+    const [m,rw,sc,us,cf,ct]=await Promise.all([DB.doc('app/merchants').get(),DB.doc('app/rewards').get(),DB.collection('sales').get(),DB.doc('app/users').get(),DB.doc('app/config').get(),DB.collection('contracts').get()]);
+    S.contracts={};ct.docs.forEach(d=>{const x=d.data();if(x&&x.code)S.contracts[x.code]=x});
     if(cf.exists&&Array.isArray(cf.data().channels))S.cfg={...S.cfg,...cf.data()};
     S.chunks={};sc.docs.forEach(d=>{const k=d.id.split('~')[0];S.chunks[k]=(S.chunks[k]||0)+1});
     if(us.exists)S.users=us.data().rows||[];
@@ -316,8 +328,8 @@ async function load(){
     if(rw.exists)S.rewards=rw.data().rows||[];
     if(!sc.empty)S.sales=sc.docs.flatMap(d=>(d.data().rows||[]).map(unpackS));
   }catch(e){}}
-  else{S.users=LS.get('users')||[];const c=LS.get('cfg');if(c)S.cfg=c;const m=LS.get('merchants');if(m){S.merchants=m;S.rewards=LS.get('rewards')||[];S.sales=(LS.get('sales')||[]).map(unpackS);got=true}}
-  if(!got){Object.assign(S,demo());S.demo=true}else{S.demo=false;if(!S.rewards.length)S.rewards=demo().rewards}
+  else{S.users=LS.get('users')||[];S.contracts=LS.get('contracts')||{};const c=LS.get('cfg');if(c)S.cfg=c;const m=LS.get('merchants');if(m){S.merchants=m;S.rewards=LS.get('rewards')||[];S.sales=(LS.get('sales')||[]).map(unpackS);got=true}}
+  if(!got){const c=S.contracts;Object.assign(S,demo());if(Object.keys(c).length)S.contracts=c;S.demo=true}else{S.demo=false;if(!S.rewards.length)S.rewards=demo().rewards}
   initFilters();render();loaded();
 }
 async function saveDoc(path,body){if(DB){await DB.doc(path).set(body)}}
@@ -400,7 +412,7 @@ function render(){
     ['تجار وصلوا هدية',`${fmt(winners)} <small>(${fmt(gifts)} هدية)</small>`,'g'],['قريبين (80% وفوك)',fmt(close)]]
     .map(([l,v,c])=>`<div class="kpi ${c||''}"><small>${l}</small><b class="num">${v}</b></div>`).join('');
   $('#mt').innerHTML=acc.length?acc.map(a=>{const n=a.near;const p=n?Math.min(100,n.pct*100):100;
-    return `<tr class="click" data-c="${esc(a.m.code)}"><td class="num">${esc(a.m.code)}</td><td><b>${esc(a.m.name)}</b></td>
+    return `<tr class="click" data-c="${esc(a.m.code)}"><td class="num">${esc(a.m.code)}</td><td><b>${esc(a.m.name)}</b><div>${conChip(a.m.code)}</div></td>
     <td>${esc(a.m.gov)}<div class="sub">${esc(a.m.channel)}${a.m.agent?' · المندوب: '+esc(a.m.agent):''}</div></td>
     <td>${a.per.map(p=>`<span class="chip">${esc(p.brand)}</span>`).join('')}</td>
     <td>${n?`${esc(n.next.gift)}<div class="sub">${esc(n.brand)}</div>`:'<span class="sub">لا توجد أهداف لهذي الفترة</span>'}</td>
@@ -432,7 +444,8 @@ function detail(code){
   const m=S.merchants.find(x=>x.code===code);if(!m)return;const a=account(m);
   openSheet(`<div class="top"><div><h2>${esc(m.name)}</h2><div class="sub">${esc(m.code)} · ${esc(m.region)} · ${esc(m.gov)} · ${esc(m.channel)}${m.agent?' · المندوب: '+esc(m.agent):''}${m.phone?' · '+esc(m.phone):''}</div></div>
   <div class="row">${can('st')?`<button class="gold" data-st="${esc(m.code)}">كشف استحقاق</button>`:''}<button data-x>إغلاق</button></div></div>
-  <div class="sub" style="margin-bottom:10px">${pLabel()}</div>
+  <div id="con">${conHTML(m)}</div>
+  <h3 style="margin:18px 0 6px">التارگتات — ${pLabel()}</h3>
   <div class="brands">${a.per.map(p=>`<div class="bcard"><h3>${esc(p.brand)}${p.top?`<span class="chip g">${esc(p.top.gift)}</span>`:''}</h3>
    <div class="sub num">${fmt(p.cartons)} كارتون · ${fmt(p.amount)} $ · ${fmt(p.rows.length)} فاتورة</div>
    ${p.next?`<div class="bar" style="margin:8px 0"><span style="width:${Math.min(100,p.pct*100).toFixed(0)}%"></span></div>`:''}
@@ -443,6 +456,83 @@ function detail(code){
   ${a.per.flatMap(p=>p.rows).sort((x,y)=>x.date.localeCompare(y.date)).map(s=>`<tr><td class="num">${esc(s.inv)}</td><td class="num">${esc(s.date)}</td><td>${esc(s.brand)}</td><td class="num">${fmt(s.cartons)}</td><td class="num">${fmt(s.amount)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">ماكو فواتير</td></tr>'}
   </tbody></table></div>`);
 }
+/* ---------- contracts ---------- */
+let AS=null;
+const CF=[['no','رقم العقد'],['owner','صاحب المحل / المخوّل بالتوقيع'],['phone','الهاتف'],['address','العنوان'],['start','تاريخ البداية','date'],['end','تاريخ النهاية','date'],
+ ['tCartons','التارگت السنوي (كارتون)','number'],['tAmount','التارگت السنوي ($)','number'],['disc','الخصم %','number'],['rebate','الحافز / الريبيت %','number'],
+ ['pay','طريقة الدفع','pay'],['days','مدة الآجل (يوم)','number'],['limit','سقف الائتمان ($)','number'],['brands','البراندات المشمولة'],['display','التزامات العرض (رفوف / ستاند)'],['notes','ملاحظات','area']];
+const today=()=>new Date().toISOString().slice(0,10);
+function conState(c){if(!c||!c.end)return null;const d=Math.round((new Date(c.end)-new Date(today()))/864e5);
+  return d<0?['bad','العقد منتهي']:d<=30?['bad',`ينتهي خلال ${d} يوم`]:['ok2','العقد ساري']}
+function conChip(code){const c=S.contracts[code];if(!c)return '<span class="chip">بدون عقد</span>';const s=conState(c);
+  return `<span class="chip ${s?s[0]:'ok2'}">${s?s[1]:'عقد'}${c.file?' · PDF':''}</span>`}
+function yearTot(code){const y=String(F.Y);const r=S.sales.filter(s=>s.code===code&&s.date.startsWith(y));return {c:r.reduce((a,s)=>a+s.cartons,0),v:r.reduce((a,s)=>a+s.amount,0)}}
+function conHTML(m){
+  const c=S.contracts[m.code];const edit=can('con');
+  if(!c)return `<div class="cbox"><h3>العقد<span class="chip">بدون عقد</span></h3><div class="sub">ماكو عقد مسجل لهذا التاجر.</div>${edit?`<div class="row" style="margin-top:10px"><button class="pri" data-cedit="${esc(m.code)}">إضافة عقد</button></div>`:''}</div>`;
+  const s=conState(c),y=yearTot(m.code);const v=(k,f)=>c[k]===''||c[k]==null?'—':f?f(c[k]):esc(c[k]);
+  const pc=(a,t)=>t?Math.min(100,a/t*100):0;
+  const prog=(lab,a,t,u)=>t?`<div style="margin-top:10px"><div class="sub">${lab} ${F.Y}: <b class="num">${u==='$'?'$ '+fmt(a):fmt(a)+' كارتون'}</b> من <span class="num">${u==='$'?'$ '+fmt(t):fmt(t)+' كارتون'}</span> · باقي <b class="num">${u==='$'?'$ '+fmt(Math.max(0,t-a)):fmt(Math.max(0,t-a))+' كارتون'}</b></div><div class="bar ${a>=t?'done':''}"><span style="width:${pc(a,t).toFixed(0)}%"></span></div></div>`:'';
+  return `<div class="cbox"><h3>العقد ${c.no?'— '+esc(c.no):''}${s?`<span class="chip ${s[0]}">${s[1]}</span>`:''}</h3>
+  <div class="cgrid">${CF.filter(f=>f[0]!=='no'&&f[0]!=='notes').map(([k,l,t])=>`<div><small>${l}</small><b class="${t==='number'||t==='date'?'num':''}">${v(k,t==='number'?(x=>fmt(x)):null)}</b></div>`).join('')}</div>
+  ${c.notes?`<div style="margin-top:8px;font-size:14px"><small class="sub">ملاحظات:</small> ${esc(c.notes)}</div>`:''}
+  ${prog('تحقيق تارگت العقد بالكارتون',y.c,+c.tCartons,'c')}${prog('تحقيق تارگت العقد بالمبلغ',y.v,+c.tAmount,'$')}
+  <div class="pdf">${c.file?`<span class="ic">PDF</span><div style="flex:1"><b>${esc(c.file.name)}</b><div class="sub num">${fmt(c.file.size/1024)} KB · ${esc(c.file.at||'')}</div></div>
+    <button class="pri" data-cdl="${esc(m.code)}">تنزيل نسخة العقد</button>`:'<div class="sub" style="flex:1">ما مرفوع ملف PDF للعقد.</div>'}
+    ${edit&&(AS||!HOSTED)?`<button data-cup="${esc(m.code)}">${c.file?'استبدال الملف':'رفع PDF العقد'}</button>`:''}</div>
+  <div class="row" style="margin-top:10px">${canDL()?`<button data-csum="${esc(m.code)}">تنزيل ملخص العقد</button>`:''}${edit?`<button data-cedit="${esc(m.code)}">تعديل التفاصيل</button>`:''}</div>
+  <div class="err" id="cerr"></div></div>`;
+}
+function conForm(code){
+  const m=S.merchants.find(x=>x.code===code);const c=S.contracts[code]||{code,owner:m.name,phone:m.phone||'',address:m.gov||'',pay:'آجل'};
+  const inp=([k,l,t])=>t==='area'?`<label style="grid-column:1/-1">${l}<textarea id="c_${k}" rows="3" style="width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);color:inherit">${esc(c[k]??'')}</textarea></label>`
+    :t==='pay'?`<label>${l}<select id="c_${k}">${['نقد','آجل','نقد + آجل'].map(o=>`<option${c[k]===o?' selected':''}>${o}</option>`).join('')}</select></label>`
+    :`<label>${l}<input id="c_${k}" type="${t==='date'?'date':t==='number'?'number':'text'}" ${t==='number'?'step="any" min="0"':''} value="${esc(c[k]??'')}"></label>`;
+  openSheet(`<div class="top"><div><h2>${S.contracts[code]?'تعديل':'إضافة'} عقد</h2><div class="sub">${esc(m.name)} · ${esc(m.code)}</div></div><button data-back="${esc(code)}">رجوع</button></div>
+  <form id="conf"><div class="grid2">${CF.map(inp).join('')}</div>
+  ${AS||!HOSTED?`<label style="margin-top:12px">ملف العقد PDF (اختياري)<input type="file" id="c_file" accept="application/pdf,.pdf" style="padding-top:8px"></label>`:''}
+  <div class="row" style="margin-top:14px"><button class="pri" type="submit">حفظ العقد</button><button type="button" data-back="${esc(code)}">إلغاء</button></div><div class="err" id="cferr"></div></form>`);
+  $('#conf').addEventListener('submit',async e=>{e.preventDefault();const rec={...(S.contracts[code]||{}),code};
+    CF.forEach(([k,,t])=>{const v=$('#c_'+k).value.trim();rec[k]=t==='number'?(v===''?'':+v):v});
+    rec.updatedAt=today();rec.updatedBy=CUR?CUR.name:'';$('#cferr').textContent='جاري الحفظ…';
+    try{const f=$('#c_file')&&$('#c_file').files[0];if(f)await attach(rec,f);await saveCon(rec);detail(code)}catch(x){$('#cferr').textContent=x.msg||'ما انحفظ: ما عندك صلاحية أو صار خطأ بالاتصال.'}});
+}
+const cid=code=>'c_'+String(code).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_');
+async function saveCon(rec){S.contracts[rec.code]=rec;LS.set('contracts',S.contracts);if(DB)await DB.doc('contracts/'+cid(rec.code)).set(rec);render()}
+/* local PDF store (when not inside Claude) */
+const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('bank_alawsat',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+ async put(k,v){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('pdf','readwrite');t.objectStore('pdf').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})},
+ async get(k){const d=await this.open();return new Promise((ok,no)=>{const r=d.transaction('pdf').objectStore('pdf').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}};
+async function attach(rec,f){
+  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))throw {msg:'الملف لازم يكون PDF.'};
+  if(f.size>20*1024*1024)throw {msg:'الملف أكبر من 20 ميگا.'};
+  const meta={name:f.name,size:f.size,at:today()};const old=rec.file;
+  if(AS){const r=await AS.upload(f,{type:'application/pdf'});meta.id=r.id;rec.file=meta;
+    if(old&&old.id&&old.id!==r.id)AS.delete(old.id).catch(()=>{})}
+  else{await IDB.put(rec.code,f);meta.local=1;rec.file=meta}
+}
+async function conDownload(code){const c=S.contracts[code];if(!c||!c.file)return;const el=$('#cerr');
+  try{let blob;if(c.file.id){const r=await fetch('/_blob/'+c.file.id);if(!r.ok)throw 0;blob=await r.blob()}else blob=await IDB.get(code);
+    if(!blob)throw 0;await dlSave({filename:c.file.name||`عقد-${code}.pdf`,data:blob})}
+  catch(e){if(el)el.textContent=e&&e.code==='declined'?'':'ما گدرنا نجيب الملف. إذا انرفع من جهاز ثاني، افتحه من نسخة Claude المشتركة.'}}
+function conSumHTML(m){const c=S.contracts[m.code],y=yearTot(m.code);const td='style="border:1px solid #ccc;padding:7px"';
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملخص عقد ${esc(m.code)}</title><style>@page{size:A4;margin:14mm}body{margin:24px;font-family:Tahoma,sans-serif;color:#111}</style></head><body>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d8a3e;padding-bottom:10px"><img src="${LOGO}" style="height:52px"><div style="text-align:end;font-size:13px">رقم العقد: <b>${esc(c.no||'—')}</b><br>تاريخ الإصدار: ${today()}</div></div>
+  <h2 style="text-align:center">ملخص عقد تاجر</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:14px"><tr><td ${td}><b>التاجر:</b> ${esc(m.name)}</td><td ${td}><b>الكود:</b> ${esc(m.code)}</td></tr>
+  <tr><td ${td}><b>المنطقة:</b> ${esc(m.region)} / ${esc(m.gov)}</td><td ${td}><b>القناة:</b> ${esc(m.channel)}${m.agent?' — المندوب: '+esc(m.agent):''}</td></tr>
+  ${CF.filter(f=>f[0]!=='no').map(([k,l,t])=>`<tr><td style="border:1px solid #ccc;padding:7px;background:#e8f5ec;width:40%">${l}</td><td ${td}>${c[k]===''||c[k]==null?'—':t==='number'?fmt(c[k]):esc(c[k])}</td></tr>`).join('')}
+  <tr><td style="border:1px solid #ccc;padding:7px;background:#e8f5ec">المحقق لسنة ${F.Y}</td><td ${td}>${fmt(y.c)} كارتون · $ ${fmt(y.v)}</td></tr></table>
+  <div style="display:flex;justify-content:space-between;margin-top:44px;font-size:14px"><div>توقيع الشركة<br><br>..................</div><div>توقيع التاجر<br><br>..................</div></div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`}
+let UPC=null;const cfile=document.createElement('input');cfile.type='file';cfile.accept='application/pdf,.pdf';
+cfile.addEventListener('change',async()=>{const f=cfile.files[0];cfile.value='';if(!f||!UPC)return;const rec={...S.contracts[UPC]};
+  try{await attach(rec,f);rec.updatedAt=today();rec.updatedBy=CUR?CUR.name:'';await saveCon(rec);detail(UPC)}catch(x){$('#cerr')&&($('#cerr').textContent=x.msg||'ما انرفع الملف.')}});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cedit)conForm(b.dataset.cedit);else if(b.dataset.cdl)conDownload(b.dataset.cdl);
+  else if(b.dataset.cup){UPC=b.dataset.cup;cfile.click()}
+  else if(b.dataset.csum){const m=S.merchants.find(x=>x.code===b.dataset.csum);dlSave({filename:`ملخص-عقد-${m.code}.html`,data:conSumHTML(m)}).catch(()=>{})}});
+
 function statementHTML(m){
   const a=account(m);const no=`BA-${F.Y}${F.P}-${m.code}`;const today=new Date().toISOString().slice(0,10);
   const rows=a.per.flatMap(p=>p.rows).sort((x,y)=>x.date.localeCompare(y.date));
@@ -633,6 +723,7 @@ $('#uf').addEventListener('submit',async e=>{e.preventDefault();
 Object.assign(S,demo());initFilters();render();
 if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+  claude.use('assets').then(a=>{AS=a}).catch(()=>{});
   const t=setTimeout(()=>{},10000);
   claude.use('db').then(d=>{clearTimeout(t);DB=d;load()}).catch(()=>load());
 }else load();
