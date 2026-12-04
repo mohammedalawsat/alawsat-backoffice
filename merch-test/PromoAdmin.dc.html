@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
-<style>body{margin:0}</style>
+<style>body{margin:0;background:#dfe8e1}</style>
 </helmet>
 <div style="min-height:100vh;box-sizing:border-box;background:#f4f9f4;font-family:'Cairo',sans-serif;color:#14532d;padding:28px 36px;display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px"><img src="/_blob/7f950afa6b1ad11eaedcdab3a415133f" alt="شعار Al Awsat" style="width:56px;height:56px;object-fit:contain;background:#ffffff;border-radius:10px;flex:none"><h1 style="margin:0;font-size:26px;font-weight:700">إدارة مروّجات المبيعات</h1></div><span style="font-size:13px;color:#4a5560">الحملات، التخصيص، والتقارير - مرتبطة مباشرة بتطبيق المروّجة</span></div>
@@ -81,6 +81,11 @@
 <div style="display:grid;grid-template-columns:1.4fr repeat(6,minmax(90px,1fr));gap:8px;font-size:12px;font-weight:700;color:#4a5560;padding:6px 0;border-bottom:2px solid #d5e6d8"><span>المروّجة</span><span>مبيعات/يوم (حبة)</span><span>التواجد %</span><span>الالتزام بالوقت %</span><span>مشاهدات فيديو/يوم</span><span>مبيعات بعروض/يوم</span><span>مواد التركيز %</span></div>
 <sc-for list="{{tgRows}}" as="r" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:1.4fr repeat(6,minmax(90px,1fr));gap:8px;align-items:center;border-bottom:1px solid #eef3ee;padding:6px 0"><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:700">{{r.n}}</span><span style="font-size:11px;color:#4a5560">{{r.sub}}</span></div><input type="number" value="{{r.c1.v}}" onInput="{{r.c1.set}}" placeholder="{{r.c1.ph}}" aria-label="مبيعات يومية" style="height:38px;border:1px solid #bcd6c2;border-radius:8px;padding:0 8px;font-family:inherit;font-size:14px;width:100%;box-sizing:border-box"><input type="number" value="{{r.c2.v}}" onInput="{{r.c2.set}}" placeholder="{{r.c2.ph}}" aria-label="التواجد" style="height:38px;border:1px solid #bcd6c2;border-radius:8px;padding:0 8px;font-family:inherit;font-size:14px;width:100%;box-sizing:border-box"><input type="number" value="{{r.c3.v}}" onInput="{{r.c3.set}}" placeholder="{{r.c3.ph}}" aria-label="الالتزام بالوقت" style="height:38px;border:1px solid #bcd6c2;border-radius:8px;padding:0 8px;font-family:inherit;font-size:14px;width:100%;box-sizing:border-box"><input type="number" value="{{r.c4.v}}" onInput="{{r.c4.set}}" placeholder="{{r.c4.ph}}" aria-label="مشاهدات الفيديو" style="height:38px;border:1px solid #bcd6c2;border-radius:8px;padding:0 8px;font-family:inherit;font-size:14px;width:100%;box-sizing:border-box"><input type="number" value="{{r.c5.v}}" onInput="{{r.c5.set}}" placeholder="{{r.c5.ph}}" aria-label="مبيعات بعروض" style="height:38px;border:1px solid #bcd6c2;border-radius:8px;padding:0 8px;font-family:inherit;font-size:14px;width:100%;box-sizing:border-box"><input type="number" value="{{r.c6.v}}" onInput="{{r.c6.set}}" placeholder="{{r.c6.ph}}" aria-label="مواد التركيز" style="height:38px;border:1px solid #bcd6c2;border-radius:8px;padding:0 8px;font-family:inherit;font-size:14px;width:100%;box-sizing:border-box"></div></sc-for>
 </div>
+<div style="background:#fff;border:1px solid #d5e6d8;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:16px;font-weight:700">إعدادات متابعة الموقع (تتبع صامت مخفي عن المروّجة)</span>
+<span style="font-size:12px;color:#4a5560">يعمل من الدخول إلى الخروج، ويتوقف أثناء الاستراحة. يسجّل الخروج من نطاق العميل والوقوف بنفس المكان ويرسل تنبيهاً للمشرف. المروّجة ما ترى شي من هذا بتطبيقها.</span>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><sc-for list="{{trkCells}}" as="c" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:600">{{c.l}}</span><input type="number" value="{{c.v}}" onInput="{{c.set}}" aria-label="{{c.l}}" style="height:42px;border:1px solid #bcd6c2;border-radius:10px;padding:0 12px;font-family:inherit;font-size:15px;width:100%;box-sizing:border-box"></div></sc-for></div>
+</div>
 </sc-if>
 <sc-if value="{{vRep}}" hint-placeholder-val="{{ false }}">
 <div style="background:#fff;border:1px solid #d5e6d8;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
@@ -113,6 +118,12 @@
 </div>
 </sc-if>
 <sc-if value="{{vAprv}}" hint-placeholder-val="{{ false }}">
+<div style="background:#fff;border:1px solid #e8c9a6;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:16px;font-weight:700;color:#9a3b2e">تنبيهات متابعة الموقع</span>
+<span style="font-size:12px;color:#4a5560">خروج من نطاق العميل أو وقوف طويل بنفس المكان. اضغط «تم الاطلاع» بعد المتابعة. كل الأحداث (حتى المطّلع عليها) بتقرير «متابعة الموقع والحركة» بمركز التقارير.</span>
+<sc-if value="{{noTrkAl}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#4a5560">ما توجد تنبيهات جديدة.</span></sc-if>
+<sc-for list="{{trkAlRows}}" as="r" hint-placeholder-count="2"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #eef3ee;padding:8px 0"><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:700">{{r.t}}</span><span style="font-size:12px;color:#4a5560">{{r.s}}</span></div><button onClick="{{r.ok}}" style="height:36px;border:0;border-radius:10px;padding:0 16px;background:#14532d;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">تم الاطلاع</button></div></sc-for>
+</div>
 <div style="background:#fff;border:1px solid #d5e6d8;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
 <span style="font-size:16px;font-weight:700">اعتماد أول دخول لعملاء غير مثبّتة مواقعهم</span>
 <span style="font-size:12px;color:#4a5560">عند الاعتماد يُثبَّت موقع الدخول كموقع للعميل. عند الرفض لا يُثبَّت ويظهر بتقرير الحضور مرفوضاً مع السبب.</span>
@@ -239,6 +250,18 @@ const locPend = []; Object.keys(att).forEach((n) => Object.keys(att[n] || {}).fo
 const decideLoc = (r, ok) => { if (!cAprv) return; const all = Object.assign({}, rd('awsat_promo_att', {})); const m0 = Object.assign({}, all[r.n]); const day = Object.assign({}, m0[r.d]); day.in = Object.assign({}, day.in, { appr: ok ? 'ok' : 'rej', apprBy: 'المشرف', apprAt: today }); m0[r.d] = day; all[r.n] = m0; if (ok && r.a.in.code && r.a.in.loc && r.a.in.loc.lat) { const cl = Object.assign({}, rd('awsat_custloc', {})); if (!cl[r.a.in.code]) { cl[r.a.in.code] = { lat: r.a.in.loc.lat, lng: r.a.in.loc.lng, at: today }; LSX.set('awsat_custloc', JSON.stringify(cl)); } } wr('awsat_promo_att', all); };
 vo.noLocPend = locPend.length === 0;
 vo.locPendRows = locPend.map((r) => ({ t: r.n + ' - ' + (r.a.in.cust || '—') + ' (' + (r.a.in.code || '') + ')', s: r.d + ' ' + r.a.in.t + ' - الموقع: ' + r.a.in.loc.lat + ', ' + r.a.in.loc.lng + ' - السبب: ' + (r.a.in.reason || '—'), ok: () => decideLoc(r, true), no: () => decideLoc(r, false) }));
+// إعدادات وتنبيهات متابعة الموقع
+const TCD = { ping: 30, still: 15, idleMin: 5, idleAlert: 15, outGrace: 2 };
+const tcf = Object.assign({}, TCD, rd('awsat_promo_trkcfg', null) || {});
+const TL = [['ping', 'فاصل أخذ الموقع (ثانية)'], ['still', 'حد الحركة (متر): أقل منه تُعدّ واقفة'], ['idleMin', 'تسجيل الوقوف إذا زاد عن (دقيقة)'], ['idleAlert', 'تنبيه الوقوف الطويل بعد (دقيقة)'], ['outGrace', 'تنبيه الخروج من النطاق بعد (دقيقة)']];
+vo.trkCells = TL.map((k) => ({ l: k[1], v: String(tcf[k[0]]), set: (e) => { if (canTg) wr('awsat_promo_trkcfg', Object.assign({}, tcf, { [k[0]]: e.target.value })); } }));
+const p2 = (n) => String(n).padStart(2, '0'); const hmv = (d, t) => new Date(d + 'T' + t + ':00').getTime(); const hmOf = (v) => { const t = new Date(v); return p2(t.getHours()) + ':' + p2(t.getMinutes()); };
+if (!this._tseed && Object.keys(rd('awsat_promo_trk', {})).length === 0) { this._tseed = true; const TS = {}; staff.slice(0, 3).forEach((s, i) => { const dys = Object.keys(att[s.n] || {}).sort(); const d = dys[dys.length - 2] || dys[dys.length - 1]; if (!d) return; const a0 = att[s.n][d]; if (!a0 || !a0.in) return; const ev = []; if (i === 0) { ev.push({ k: 'out', from: hmv(d, '11:20'), to: hmv(d, '11:38'), mins: 18, dist: 210, al: true, ack: false }); ev.push({ k: 'idle', from: hmv(d, '13:05'), to: hmv(d, '13:12'), mins: 7, inside: true, open: false, al: false, ack: false }); } if (i === 1) ev.push({ k: 'idle', from: hmv(d, '12:00'), to: hmv(d, '12:26'), mins: 26, inside: true, open: false, al: true, ack: false }); if (i === 2) ev.push({ k: 'idle', from: hmv(d, '10:40'), to: hmv(d, '10:46'), mins: 6, inside: true, open: false, al: false, ack: false }); TS[s.n] = { [d]: { pts: [], ev: ev, cust: a0.in.cust || s.cust || '', max: i === 0 ? 210 : 0 } }; }); if (Object.keys(TS).length) wr('awsat_promo_trk', TS); }
+const trkAll = rd('awsat_promo_trk', {}); const trkAl = []; Object.keys(trkAll).forEach((n) => Object.keys(trkAll[n] || {}).forEach((d) => (trkAll[n][d].ev || []).forEach((e, i) => { if (e.al && !e.ack) trkAl.push({ n: n, d: d, i: i, e: e, cust: trkAll[n][d].cust }); })));
+trkAl.sort((a, b) => b.e.from - a.e.from);
+const ackTrk = (a) => { if (!cAprv) return; const T = Object.assign({}, rd('awsat_promo_trk', {})); const m0 = Object.assign({}, T[a.n]); const dd = Object.assign({}, m0[a.d]); dd.ev = dd.ev.map((x, j) => j === a.i ? Object.assign({}, x, { ack: true, ackBy: 'المشرف', ackAt: today }) : x); m0[a.d] = dd; T[a.n] = m0; wr('awsat_promo_trk', T); };
+vo.noTrkAl = trkAl.length === 0;
+vo.trkAlRows = trkAl.slice(0, 40).map((a) => ({ t: a.n + ' - ' + (a.cust || '—') + (a.e.k === 'out' ? ': خرجت من نطاق العميل' : ': وقوف طويل بنفس المكان'), s: a.d + ' من ' + hmOf(a.e.from) + ' إلى ' + (a.e.to ? hmOf(a.e.to) : 'ما زالت') + ' (' + a.e.mins + ' دقيقة)' + (a.e.k === 'out' ? ' - أبعد مسافة ' + (a.e.dist || 0) + ' م' : ''), ok: () => ackTrk(a) }));
 // اعتماد المشرف
 const decide = (x, q) => { const all = rd('awsat_promo_sales', []); wr('awsat_promo_sales', all.map((y) => y.id === x.id ? Object.assign({}, y, { aq: q, st: q === (Number(y.q) || 0) ? 'ok' : 'adj', by: 'المشرف', at: today }) : y)); };
 const pend = sales.filter((x) => !x.st || x.st === 'pending').sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t));
